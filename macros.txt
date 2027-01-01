@@ -80,3 +80,6 @@
 \fin:\mathrm{fin}
 \ba:\mathrm{ba}
 \da:\mathrm{da}
+\bda:\mathrm{bda}
+\opt:\mathrm{opt}
+\sac:\mathrm{sac}

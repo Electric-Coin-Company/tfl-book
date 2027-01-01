@@ -264,9 +264,9 @@ Unlike Snap‑and‑Chat, Crosslink 2 requires structural and consensus rule ch
 
 ### Finalization latency
 
-For a given choice of $\sigma$, the finalization latency is higher. The snapshot of the BFT chain used to obtain $\LOG_{\fin,\mu,i}^t$ is obtained from the block at depth $\mu$ on node $i$’s best $\Pi_{\bc}$ chain, which will on average lead to a finalized view that is about $\mu + 1 + \sigma$ blocks back (in $\Pi_{\bc}$), rather than $\sigma_{\sac}}$ blocks in Snap‑and‑Chat. This is essentially the cost of ensuring that safety is given by the stronger of the safety of $\Pi_{\bc}$ (at $\mu$ confirmations) and the safety of $\Pi_{\bft}$.
+For a given choice of $\sigma$, the finalization latency is higher. The snapshot of the BFT chain used to obtain $\LOG_{\fin,\mu,i}^t$ is obtained from the block at depth $\mu$ on node $i$’s best $\Pi_{\bc}$ chain, which will on average lead to a finalized view that is about $\mu + 1 + \sigma$ blocks back (in $\Pi_{\bc}$), rather than $\sigma_{\sac}$ blocks in Snap‑and‑Chat. This is essentially the cost of ensuring that safety is given by the stronger of the safety of $\Pi_{\bc}$ (at $\mu$ confirmations) and the safety of $\Pi_{\bft}$.
 
-On the other hand, the relative increase in expected finalization latency is only $\frac{\mu + 1 + \sigma}{\sigma_{\sac}}},$ i.e. at most slightly more than a factor of 2 for the case $\mu = \sigma = \sigma_{\sac}}$.
+On the other hand, the relative increase in expected finalization latency is only $\frac{\mu + 1 + \sigma}{\sigma_{\sac}},$ i.e. at most slightly more than a factor of 2 for the case $\mu = \sigma = \sigma_{\sac}$.
 
 ### More involved liveness argument
 
