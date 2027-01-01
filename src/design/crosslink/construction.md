@@ -395,7 +395,7 @@ Each node $i$ always uses the fixed confirmation <span style="white-space: nowra
 Each node $i$ chooses a potentially different <span style="white-space: nowrap">bc‑confirmation‑depth $\mu \in \mathbb{N}$ where $0 < \mu \leq \sigma$</span> to obtain its view of the bounded‑available ledger at <span style="white-space: nowrap">time $t$</span>, <span style="white-space: nowrap">$(\localba_\mu)_i^t \typecolon \bcvalidchain$.</span> (We make the restriction $\mu \leq \sigma$ because there is no reason to choose a <span style="white-space: nowrap">larger $\mu$.)</span>
 
 ```admonish warning "Security caveat"
-Choosing $\mu \lt \sigma$</span> is at the node’s own risk and may increase the risk of rollback attacks against $(\localba_\mu)_i^t$ (it does not <span style="white-space: nowrap">affect $\localfin_i^t$).</span> Using small values of $\mu$ is not recommended. The default should <span style="white-space: nowrap">be $\mu = \sigma$.</span>
+Choosing $\mu \lt \sigma$ is at the node’s own risk and may increase the risk of rollback attacks against $(\localba_\mu)_i^t$ (it does not <span style="white-space: nowrap">affect $\localfin_i^t$).</span> Using small values of $\mu$ is not recommended. The default should <span style="white-space: nowrap">be $\mu = \sigma$.</span>
 ```
 
 ### Stalled Mode
@@ -532,7 +532,7 @@ Like the locally finalized bc‑chain, this chain state should not be exposed t
 ```admonish success "Theorem: Ledger prefix property"
 For any node $i$ that is honest at <span style="white-space: nowrap">time $t$,</span> and any confirmation <span style="white-space: nowrap">depth $\mu$,</span> <span style="white-space: nowrap">$\localfin_i^t \preceq (\localba_\mu)_i^t$.</span>
 
-Proof: By construction of $(\localba_\mu)_i^t$.</span>
+Proof: By construction of $(\localba_\mu)_i^t$.
 ```
 
 <span id="local-ba-depth"></span>
@@ -542,7 +542,7 @@ In any execution of Crosslink 2, for any <span style="white-space: nowrap">conf
 Proof: Either $(\localba_\mu)_i^t = \localfin_i^t$, in which case the result follows by the [**Local fin‑depth lemma**](#local-fin-depth) since $\mu \leq \sigma$, or $(\localba_\mu)_i^t = \ch_i^t \trunc_{\bc}^\mu$ in which case it follows trivially with $r = t$.
 ```
 
-Our security goal for $\localba_\mu$ will be [**Agreement**](#agreement-on-a-view) on $\localba_{\mu}$</span> as already defined.
+Our security goal for $\localba_\mu$ will be [**Agreement**](#agreement-on-a-view) on $\localba_{\mu}$ as already defined.
 
 ```admonish info collapsible=true title="Why is the ‘otherwise’ case in the definition of (ba<sub>μ</sub>)<sub>i</sub><sup>t</sup> necessary?"
 Assume for this discussion that $\Pi_{\bc}$ uses PoW.
