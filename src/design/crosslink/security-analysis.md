@@ -22,6 +22,8 @@ Crosslink 2 involves a bidirectional dependence between $\Pi_{\mathsf{bft}}$ an
 
 The argument is correct as far as it goes. The main reason why this does not present any great difficulty to proving liveness of Crosslink, is due to a fundamental difference from Casper FFG: in Crosslink 2 the fork‑choice rule of $\Pi_{\bc}$ is not modified.
 
+$\TODO$ That is no longer exactly so: see the [**Finalized prefix criterion**](./construction.md#finalized-prefix-criterion). The argument below does not yet take it into account.
+
 Let $\mathcal{S}$ be the subset of bc‑blocks $\{ B : \iscoinbaseonlyblock(B) \text{ and } \isstalledblock(B) \}$. Assume that $\mathcal{S}$ is such that a bc‑block‑producer can always produce a block in $\mathcal{S}$.
 
 In that case it is straightforward to convince ourselves that the additional bc‑block‑validity rules are never an obstacle to producing a new bc‑block in $\mathcal{S}$:

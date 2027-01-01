@@ -12,6 +12,8 @@ Daira-Emma: In a variant of Crosslink with this rule, an adversary’s strategy 
 
 Note that the proposed rule does *not* prevent the adversary’s private chain from just staying at the same $\contextbft$ block. The reason is that Crosslink does not change the fork-choice rule of $\Pi_{\bc}$. That is, even if the adversary’s chain has a $\contextbft$ that is far behind the current bft‑block, it is still allowed to become the bc‑best‑chain.
 
+**Edit:** Crosslink 2 now has a [**Finalized prefix criterion**](./construction.md#finalized-prefix-criterion), under which a node’s bc‑best‑chain must descend from its locally finalized chain. Suppose that a node’s locally finalized chain has advanced past the point at which the adversary’s chain forks. Then the adversary’s chain cannot become that node’s bc‑best‑chain. For other nodes, the reasoning here applies as before.
+
 (Eventually the adversary’s chain using this strategy will hit the finality gap bound of $L$ blocks. But that must be significantly greater than $\sigma$, to avoid availability problems. So it does not prevent the adversary from performing a rollback longer than $\sigma$ blocks before they hit the bound. Also, going into Stalled Mode for new blocks does not prevent the attacker’s chain from having included harmful transactions before that point.)
 
 It is possible to change the fork-choice rule, for example so that the bc‑best‑chain for a node $i$ is required to extend $\snapshot(B)$ where $B$ is the last final block for any bft-chain in node $i$’s view.
@@ -50,6 +52,8 @@ The change was that the bc‑best‑chain for a node $i$ would be required to ex
 From the point of view of any modular analysis that treats $\Pi_{\mathsf{bft}}$ as potentially subverted, we cannot say anything useful about $\snapshot(B)$. It seems as though any repair would have to assume much more about the BFT protocol than is desirable.
 
 In general, changes to fork‑choice rules are tricky; it was a fork-choice rule problem that allowed the liveness attack against Casper FFG described in [[NTT2020](https://eprint.iacr.org/2020/1091.pdf), Appendix E].
+
+**Edit:** The [**Finalized prefix criterion**](./construction.md#finalized-prefix-criterion) of Crosslink 2 is a narrower change of this kind. It requires the bc‑best‑chain for a node $i$ to extend $\localfin_i$, rather than $\snapshot(B)$. The difference is that we *can* say something useful about $\localfin_i$ when $\Pi_{\mathsf{bft}}$ is potentially subverted. Every block in it has been at depth at least $\sigma$ in node $i$’s own bc‑best‑chain. The liveness argument in [Security Analysis of Crosslink 2](./security-analysis.md) does not yet take the criterion into account.
 
 **What if validators who see that a long rollback occurred, refuse to vote for it?**
 

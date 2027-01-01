@@ -254,7 +254,7 @@ The terminology commonly used in the block‑chain community does not distinguis
 
 The definition of <span style="white-space: nowrap">$\star$bc‑block‑validity</span> is such that it is hard for a block producer to extend a <span style="white-space: nowrap">$\star$bc‑valid‑chain</span> unless they are selected by a random process that chooses a block producer in proportion to their resources with an approximately known and consistent time distribution, subject to some assumption about the total proportion of resources held by honest nodes.
 
-There is a function $\score \typecolon \star\bcvalidchain \to \Score$, with <span style="white-space: nowrap">$<$ a [strict total ordering](https://proofwiki.org/wiki/Definition:Strict_Total_Ordering)</span> <span style="white-space: nowrap">on $\Score$.</span> An honest node will choose one of the <span style="white-space: nowrap">$\star$bc‑valid‑chains</span> with highest score as the <span style="white-space: nowrap">$\star$bc‑best‑chain</span> in its view. Any rule can be specified for breaking ties.
+There is a function $\score \typecolon \star\bcvalidchain \to \Score$, with <span style="white-space: nowrap">$<$ a [strict total ordering](https://proofwiki.org/wiki/Definition:Strict_Total_Ordering)</span> <span style="white-space: nowrap">on $\Score$.</span> An honest origbc‑node will choose one of the origbc‑valid‑chains with highest score as the origbc‑best‑chain in its view. Any rule can be specified for breaking ties. An honest bc‑node chooses in the same way among a subset of the bc‑valid‑chains in its view, as specified by the [**Finalized prefix criterion**](#finalized-prefix-criterion).
 
 The $\score$ function is required to satisfy $\score(H \trunc_{\!\starbc}^1) \lt \score(H)$ for any non‑genesis <span style="white-space: nowrap">$\star$bc‑valid‑chain $H$.</span>
 
@@ -472,7 +472,9 @@ Node $i$ has **Local finalization linearity** up to time $t$ iff the time serie
 
 When <span style="white-space: nowrap">node $i$’s bc‑best‑chain view</span> is updated <span style="white-space: nowrap">from $\ch_i^s$ to $\ch_i^t$,</span> <span style="white-space: nowrap">the node’s $\localfin_i^t$</span> will become $\candidate(\ch_i^t)$ if and only if this is a descendant <span style="white-space: nowrap">of $\localfin_i^s$.</span> <span style="white-space: nowrap">Otherwise $\localfin_i^t$ will stay at $\localfin_i^s$.</span> This guarantees **Local finalization linearity** by construction.
 
-If when making this update, $\candidate(\ch_i^t) \conflicts \localfin_i^s$ (i.e. $\candidate(\ch_i^t)$ and $\localfin_i^s$ are on different forks), then the node should record a finalization safety hazard. This can only happen if global safety assumptions are violated. Note that **Local finalization linearity** on each node is *not* sufficient for [**Assured Finality**](#assured-finality), but it is necessary.
+The candidate cannot be on a different fork <span style="white-space: nowrap">from $\localfin_i^s$,</span> because the [**Finalized prefix criterion**](#finalized-prefix-criterion) specified later ensures that $\ch_i^t$ descends <span style="white-space: nowrap">from $\localfin_i^s$.</span>
+
+Note that **Local finalization linearity** on each node is *not* sufficient for [**Assured Finality**](#assured-finality), but it is necessary.
 
 This can be expressed by the following state update algorithm, where $s$ is the time of the last update and $t$ is the time of the current update:
 
@@ -482,12 +484,8 @@ $$
 \tab \if N \succeq \localfin_i^s \then \\
 \tab\tab \localfin_i^t \gets N \\
 \tab \else \\
-\tab\tab \localfin_i^t \gets \localfin_i^s \\
-\tab\tab \if N \not\preceq \localfin_i^s \then \\
-\tab\tab\tab \text{record finalization safety hazard}
+\tab\tab \localfin_i^t \gets \localfin_i^s
 $$
-
-A safety hazard record should include $\ch_i^t$ and the history of $\localfin_i$ updates including and since the last one that was an ancestor of $N$.
 
 <span id="local-fin-depth"></span>
 ```admonish success "Lemma: Local fin‑depth"
@@ -704,22 +702,59 @@ Note that the [**Last Final Snapshot rule**](#last-final-snapshot-rule) ensur
 
 The consensus rule changes above are all non-contextual. Modulo these changes, contextual validity <span style="white-space: nowrap">in $\Pi_{\bc}$</span> is the same as <span style="white-space: nowrap">in $\Pi_{\origbc}$.</span>
 
+#### Π<sub>bc</sub> honest fork choice {#Πbc-honest-fork-choice}
+
+<span id="finalized-prefix-criterion"></span>**Finalized prefix criterion:** Suppose that <span style="white-space: nowrap">node $i$</span> updates its bc‑best‑chain at <span style="white-space: nowrap">time $t$,</span> and that its previous update was at <span style="white-space: nowrap">time $s$.</span> Then $\ch_i^t$ is one of the highest‑scoring bc‑valid‑chains $C$ in its view such that <span style="white-space: nowrap">$\localfin_i^s \preceq_{\bc} C$.</span> Ties are broken in the same way as <span style="white-space: nowrap">in $\Pi_{\origbc}$.</span>
+
+<span id="local-fin-prefix"></span>
+```admonish success "Lemma: Local fin‑prefix"
+In any execution of Crosslink 2, for any <span style="white-space: nowrap">node $i$</span> that is honest at <span style="white-space: nowrap">time $t$,</span> <span style="white-space: nowrap">$\localfin_i^t \preceq_{\bc} \ch_i^t$.</span>
+
+Proof: By induction on the updates made by <span style="white-space: nowrap">node $i$.</span> Suppose that the property holds at the <span style="white-space: nowrap">time $s$</span> of one update, and let $t$ be the time of the next. Then $\ch_i^s$ descends <span style="white-space: nowrap">from $\localfin_i^s$,</span> so a chain that satisfies the **Finalized prefix criterion** exists, and <span style="white-space: nowrap">$\localfin_i^s \preceq_{\bc} \ch_i^t$.</span> The update of $\localfin_i$ either leaves it <span style="white-space: nowrap">at $\localfin_i^s$,</span> or moves it <span style="white-space: nowrap">to $\candidate(\ch_i^t)$,</span> which is also a prefix <span style="white-space: nowrap">of $\ch_i^t$.</span>
+```
+
+Suppose that some bc‑valid‑chain $M$ in the node’s view scores at least as high <span style="white-space: nowrap">as $\ch_i^t$,</span> and that <span style="white-space: nowrap">$\candidate(M) \conflicts \localfin_i^s$</span> (i.e. $\candidate(M)$ and $\localfin_i^s$ are on different forks). Then the node should record a finalization safety hazard. This can only happen if global safety assumptions are violated. A safety hazard record should include $M$ and the history of $\localfin_i$ updates including and since the last one that was an ancestor <span style="white-space: nowrap">of $\candidate(M)$.</span>
+
+```admonish warning "Attention"
+An honest node must not use information from the BFT protocol to decide which bc‑valid‑chain to follow, other than through the specified consensus rules and the **Finalized prefix criterion**.
+
+The specified consensus rules that depend <span style="white-space: nowrap">on $\Pi_{\bft}$,</span> and the **Finalized prefix criterion**, have been carefully constructed to preserve safety of $\Pi_{\bc}$ relative <span style="white-space: nowrap">to $\Pi_{\origbc}$.</span> Imposing any additional constraints could potentially allow an adversary that is able to <span style="white-space: nowrap">subvert $\Pi_{\bft}$,</span> to influence the evolution of the bc‑best‑chain in ways that are not considered in the safety argument.
+```
+
+```admonish info collapsible=true title="What does the **Finalized prefix criterion** do?"
+The criterion only changes a node’s choice when some bc‑valid‑chain $M$ in its view does not descend <span style="white-space: nowrap">from $\localfin_i^s$,</span> and scores at least as high as every chain in its view that does. By the [**Local fin‑depth lemma**](#local-fin-depth), there is a <span style="white-space: nowrap">time $r \leq s$</span> such that <span style="white-space: nowrap">$\localfin_i^s \preceq_{\bc} \ch_i^r \trunc_{\bc}^\sigma$,</span> and so <span style="white-space: nowrap">$\ch_i^r \trunc_{\bc}^\sigma \not\preceq_{\bc} M$.</span> That is, adopting $M$ would roll back the node’s bc‑best‑chain by more than <span style="white-space: nowrap">$\sigma$ blocks,</span> which would violate [**Prefix Consistency**](#prefix-consistency) at confirmation <span style="white-space: nowrap">depth $\sigma$.</span>
+
+Without the criterion, the node could adopt $M$, which conflicts with a block that it has already treated as final. It would then build on $M$ as a bc‑block‑producer, propose the tail of it as a bft‑proposer, and count confirmations in it as a bft‑validator.
+```
+
+```admonish info collapsible=true title="Is it safe for the choice of bc‑best‑chain to depend on Π<sub>bft</sub>?"
+The criterion makes a node’s bc‑best‑chain depend <span style="white-space: nowrap">on $\Pi_{\bft}$,</span> <span style="white-space: nowrap">through $\localfin_i$.</span> That needs care, because an adversary that has subverted $\Pi_{\bft}$ must not gain control over which bc‑chain honest nodes follow.
+
+[Questions about Crosslink](./questions.md) considers a broader criterion, under which a node’s bc‑best‑chain would have to extend the snapshot of the last final bft‑block in its view. With that criterion, an adversary that has subverted $\Pi_{\bft}$ could mine <span style="white-space: nowrap">$\sigma + 1$ blocks</span> in private, at any pace, and then finalize a bft‑block whose snapshot is the first of them. Every honest node that saw that bft‑block would abandon the chain that it was following.
+
+The **Finalized prefix criterion** is narrower. A block only becomes part of $\localfin_i$ after it has been at depth at <span style="white-space: nowrap">least $\sigma$</span> in <span style="white-space: nowrap">node $i$’s</span> own bc‑best‑chain; that is what the [**Local fin‑depth lemma**](#local-fin-depth) says. So however $\Pi_{\bft}$ behaves, the criterion only holds a node to blocks that the node had itself seen confirmed <span style="white-space: nowrap">in $\Pi_{\bc}$.</span>
+```
+
 #### Π<sub>bc</sub> honest block production {#Πbc-honest-block-production}
 
 An honest producer of a <span style="white-space: nowrap">bc‑block $H$</span> must follow the consensus rules under [$\Pi_{\bc}$ block validity](#Πbc-block-validity) above. In particular, it must produce a stalled block if required to do so by the [**Finality depth rule**](#finality-depth-rule).
 
-To <span style="white-space: nowrap">choose $H\dot\contextbft$,</span> the producer considers a subset of the tips of bft‑valid‑chains in its view: $$
-\{ T : T \text{ is bft‑block‑valid and } \LF(H \trunc_{\bc}^1) \preceq_{\bft} \bftlastfinal(T) \}
+The producer builds on its bc‑best‑chain.
+
+To <span style="white-space: nowrap">choose $H\dot\contextbft$,</span> the producer considers the following set of bft‑blocks in its view, each of which is the tip of a bft‑valid‑chain: $$
+\left\{ T : \begin{array}{l}
+  T \text{ is bft‑block‑valid, and} \\
+  \LF(H \trunc_{\bc}^1) \preceq_{\bft} \bftlastfinal(T) \text{, and} \\
+  \snapshot(\bftlastfinal(T)) \preceq_{\bc} H \trunc_{\bc}^1
+\end{array} \right\}
 $$ It chooses one of the longest of these chains, $C$, breaking ties by maximizing <span style="white-space: nowrap">$\score(\snapshot(\bftlastfinal(C)))$,</span> and if there is still a tie then by taking $C$ with the smallest hash.
+
+The set is never empty, because it <span style="white-space: nowrap">includes $H \trunc_{\bc}^1\dot\contextbft$.</span>
 
 The honest block producer then sets <span style="white-space: nowrap">$H\dot\contextbft$ to $C$.</span>
 
-```admonish warning "Attention"
-An honest bc‑block‑producer must not use information from the BFT protocol, other than the specified consensus rules, to decide which bc‑valid‑chain to follow. The specified consensus rules that depend on $\Pi_{\bft}$ have been carefully constructed to preserve safety of $\Pi_{\bc}$ relative <span style="white-space: nowrap">to $\Pi_{\origbc}$.</span> Imposing any additional constraints could potentially allow an adversary that is able to <span style="white-space: nowrap">subvert $\Pi_{\bft}$,</span> to influence the evolution of the bc‑best‑chain in ways that are not considered in the safety argument.
-```
-
-```admonish info collapsible=true title="Why not choose *T*  such that *H* ⌈<sup>1</sup><sub>bc</sub> . context_bft  ⪯<sub>bft</sub>  bft‑last‑final(*T* )?"
-The effect of this would be to tend to more often follow the last bft‑block seen by the producer of the parent bc‑block, if there is a choice. It is not always possible to do so, though: the resulting set of candidates <span style="white-space: nowrap">for $C$</span> might be empty.
+```admonish info collapsible=true title="Why not require *H* ⌈<sup>1</sup><sub>bc</sub> . context_bft  ⪯<sub>bft</sub>  bft‑last‑final(*T* ), in place of the second condition?"
+The effect of this would be to tend to more often follow the last bft‑block seen by the producer of the parent bc‑block, if there is a choice. It is not always possible to do so, though: the resulting set of candidates <span style="white-space: nowrap">for $C$</span> might be empty. The parent’s context is only a member if it is final in its own context. Also, nothing requires the snapshot of the parent’s context to be in <span style="white-space: nowrap">$H$’s chain.</span> If it is not, then by the [**Linearity rule**](#linearity-rule), no bft‑block in which that context is final can satisfy the third condition.
 
 Also, it is not clear that giving the parent bc‑block‑producer the chance to “guide” what bft‑block should be chosen next is beneficial, since that producer might be adversarial and the resulting incentives are difficult to reason about.
 ```
