@@ -45,6 +45,7 @@ These are the versions that CI uses. The plugins must come from the same mdbook 
 ## Rendering
 
 - `mdbook build`
+- `python3 util/check-contrast.py` checks that the themes of the book just built meet the contrast that WCAG recommends. CI runs it, as does the `pre-commit` hook.
 
 ## Release Process
 

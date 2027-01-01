@@ -24,6 +24,8 @@ jobs:
     - name: Test the admonition preprocessor
       run: python3 -m doctest util/preprocessor-admonish.py
     - run: mdbook build
+    - name: Check the Themes' Contrast
+      run: python3 util/check-contrast.py
     - name: Check for Orphaned Files
       run: ./util/find-orphaned-files.sh
 

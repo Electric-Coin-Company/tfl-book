@@ -25,7 +25,7 @@ fleqn = true
 
 [output.html]
 default-theme = "light"
-additional-css = ["./css/mdbook-admonish.css"]
+additional-css = ["./css/mdbook-admonish.css", "./css/custom.css"]
 
 [output.linkcheck2]
 
