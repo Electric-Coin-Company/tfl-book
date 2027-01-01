@@ -19,7 +19,7 @@ This is claimed by the paper to “resolve” the tension between finality and d
 In this document, we argue that this is unacceptable, and that it is preferable to sacrifice strict dynamic availability. The main idea behind Ebb‑and‑Flow protocols is a good one, and allowing the chain tip to run ahead of the finalization point does make sense and has practical advantages. However, we also argue that it should not be possible to include transactions that spend funds in blocks that are too far ahead of the finalization point.
 
 ```admonish info "Note"
-Naive ways of preventing an unbounded finalization gap, such as stopping the chain completely in the case of a finalization stall, turn out to run into serious security problems — at least when the best-chain protocol uses Proof‑of‑Work. We’ll discuss those in detail in the section on [tail‑thrashing attacks](#tail‑thrashing-attacks).
+Naive ways of preventing an unbounded finalization gap, such as stopping the chain completely in the case of a finalization stall, turn out to run into serious security problems — at least when the best-chain protocol uses Proof‑of‑Work. We’ll discuss those in detail in the section on [tail‑thrashing attacks](#tail-thrashing-attacks).
 
 Our proposed solution will be to require coinbase-only blocks during a long finalization stall. This solution has the advantage of not complicating the security analysis.
 ```
@@ -92,7 +92,7 @@ We will use the term “best‑chain protocol” instead. Note that this corresp
 
 ### How to block hazards
 
-We have not yet decided *how* to block hazards during a long finalization stall. We could do so directly, or by stopping block production in the more-available protocol. For reasons explained in the section on [tail‑thrashing attacks](#tail‑thrashing-attacks) below, it’s desirable *not* to stop block production. And so it’s consistent to have bounded availability together with another liveness property —which can be defined similarly to dynamic availability— that says the more-available protocol’s chain is still advancing. This is what we will aim for.
+We have not yet decided *how* to block hazards during a long finalization stall. We could do so directly, or by stopping block production in the more-available protocol. For reasons explained in the section on [tail‑thrashing attacks](#tail-thrashing-attacks) below, it’s desirable *not* to stop block production. And so it’s consistent to have bounded availability together with another liveness property —which can be defined similarly to dynamic availability— that says the more-available protocol’s chain is still advancing. This is what we will aim for.
 
 We will call this method of blocking hazards, without stopping block production, “going into Stalled Mode”.
 

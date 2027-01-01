@@ -633,7 +633,7 @@ Note that when the length of the proposer’s bc‑best‑chain is exactly $\sig
 ```
 
 ```admonish info collapsible=true title="How is it possible that the [**Linearity rule**](#linearity-rule) would not be satisfied by choosing headers from an honest proposer’s bc‑best‑chain?"
-As in the answer to [Why is the ‘otherwise’ case in the definition of $(\localba_\mu)_i^t$ necessary?](#admonition-why-is-the-otherwise-case-in-the-definition-of-bai%CE%BCt-necessary) above, after a reorg on the bc‑chain, the $\sigma$-confirmed block on the new chain might not be a descendant of the $\sigma$-confirmed block on the old chain, which could break the [**Linearity rule**](#linearity-rule).
+As in the answer to [Why is the ‘otherwise’ case in the definition of $(\localba_\mu)_i^t$ necessary?](#admonition-why-is-the-otherwise-case-in-the-definition-of-ba%CE%BCit-necessary) above, after a reorg on the bc‑chain, the $\sigma$-confirmed block on the new chain might not be a descendant of the $\sigma$-confirmed block on the old chain, which could break the [**Linearity rule**](#linearity-rule).
 ```
 
 #### Π<sub>bft</sub> honest voting {#Πbft-honest-voting}

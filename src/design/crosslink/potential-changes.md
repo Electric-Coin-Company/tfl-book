@@ -40,7 +40,7 @@ Pros:
 
 Con:
 * The score of the snapshot would not necessarily increase. As a result, it is technically possible that the new snapshot can be an ancestor of a previous snapshot. Whether this can actually happen depends on the value of $\sigma$ and the difficulty adjustment rule. This causes no particular harm other than adding a corner case in ledger sanitization, but is inelegant.
-  * This con is removed if we either use the **Combined Increasing Score rule** variant described below, *or* we also apply the “[Making bc‑rollbacks more difficult](#Making-bc-rollbacks-more-difficult)” change in the next section.
+  * This con is removed if we either use the **Combined Increasing Score rule** variant described below, *or* we also apply the “[Making bc‑rollbacks more difficult](#making-exploitation-of-bcrollbacks-more-difficult)” change in the next section.
 
 Apart from the above con, the original motivations for the **Increasing Snapshot Score rule** also apply to the **Increasing Tip Score rule**. In particular,
 * it still prevents potential attacks that rely on proposing a bc‑valid‑chain that forks from a much earlier block;
@@ -156,7 +156,7 @@ Note that this rule is really quite constraining for a potential adversary, espe
 
 The Crosslink 1 design imposes a finalization latency of at least <span style="white-space: nowrap">$2\sigma + 1$ block times.</span> Intuitively, this is because in $$
 \fin(H) := [\snapshot(B) \text{ for } B \preceq_{\bft} \bftlastfinal(H \trunc_{\bc}^\sigma\dot\contextbft)],
-$$ $\snapshot(\bftlastfinal(H \trunc_{\bc}^\sigma\dot\contextbft))$ is at least <span style="white-space: nowrap">$\sigma+1$ blocks</span> back <span style="white-space: nowrap">from $H \trunc_{\bc}^\sigma$</span> (as argued in [Questions about Crosslink 1](./questions.md#Why-don%E2%80%99t-we-have-a-bc-block-validity-rule-snapshotfinal-bftH-%E2%AA%AFbc-H-)), and therefore <span style="white-space: nowrap">$2\sigma+1$ blocks</span> back <span style="white-space: nowrap">from $H$.</span> So the total finalization latency is <span style="white-space: nowrap">$\sigma$ block times + BFT overhead + $(\sigma + 1)$ block times + snapshot overhead.</span>
+$$ $\snapshot(\bftlastfinal(H \trunc_{\bc}^\sigma\dot\contextbft))$ is at least <span style="white-space: nowrap">$\sigma+1$ blocks</span> back <span style="white-space: nowrap">from $H \trunc_{\bc}^\sigma$</span> (as argued in [Questions about Crosslink 1](./questions.md#why-dont-we-have-a-bcblockvalidity-rule-snapshotlfh-bc-h-)), and therefore <span style="white-space: nowrap">$2\sigma+1$ blocks</span> back <span style="white-space: nowrap">from $H$.</span> So the total finalization latency is <span style="white-space: nowrap">$\sigma$ block times + BFT overhead + $(\sigma + 1)$ block times + snapshot overhead.</span>
 
 However, the snapshot headers contain information about the proposer’s bc‑best‑chain.
 
@@ -325,7 +325,7 @@ A potential simplification can be obtained by combining the following two ideas:
 
 Str4d’s suggestion can be written as:
 
-**Linearity rule:** $\snapshot(B \trunc_{\bft}^1) \preceq_{\bc} \snapshot(B)$.
+<span id="linearity-rule"></span>**Linearity rule:** $\snapshot(B \trunc_{\bft}^1) \preceq_{\bc} \snapshot(B)$.
 
 Notice that this implies the existing **Increasing Score rule** in Crosslink 1, because score necessarily increases within a bc‑valid‑chain. Therefore it would in practice be a replacement for the **Increasing Score rule**. It does not imply the **Increasing Tip Score rule** discussed [above](#changing-the-increasing-score-rule-to-require-the-score-of-the-tip-rather-than-the-score-of-the-snapshot-to-increase), and in fact it could make sense to enforce both the [**Linearity rule**](#linearity-rule) and the **Increasing Tip Score rule**.
 
@@ -343,7 +343,7 @@ Since we can only enforce that this holds for $H \trunc_{\bc}^\sigma$ by enforci
 
 **Last Final Snapshot rule:** $\snapshotlf{H} \preceq_{\bc} H$.
 
-This is exactly Nate’s suggestion discussed in [Questions about Crosslink](questions.html). In that document we argued against this rule, but that argument was made in the context of a protocol without the [**Linearity rule**](./construction.md##linearity-rule) (and originally, even without the **Increasing Score rule**).
+This is exactly Nate’s suggestion discussed in [Questions about Crosslink](questions.html). In that document we argued against this rule, but that argument was made in the context of a protocol without the [**Linearity rule**](./construction.md#linearity-rule) (and originally, even without the **Increasing Score rule**).
 
 Combining the [**Linearity rule**](./construction.md#linearity-rule) and [**Last Final Snapshot rule**](./construction.md#last-final-snapshot-rule), on the other hand, completely eliminates the need for sanitization. This could be a huge simplification — and potentially safer, since it would avoid breaking assumptions that may be made by existing Zcash node implementations and other consumers of the Zcash block chain.
 
