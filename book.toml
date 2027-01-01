@@ -20,8 +20,6 @@ macros = "macros.txt"
 renderer = ["html"]
 # Math in an admonition is rendered only once the admonition is no longer a code block.
 after = ["links", "admonish"]
-# This is needed in order for \href and \url links to work.
-trust = true
 # Left-aligned displaymath
 fleqn = true
 

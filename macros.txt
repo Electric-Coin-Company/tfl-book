@@ -1,4 +1,4 @@
-\TODO:\htmlStyle{background-color:yellow;color:black;}{\textsf{TODO:}}
+\TODO:\colorbox{khaki}{\textcolor{black}{\textsf{TODO:}}}
 \typecolon:\mathrel{\raisebox{.3ex}{\tiny ⦂}}
 \intersection:\cap
 \union:\cup
