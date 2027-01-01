@@ -1,7 +1,7 @@
 {
   description = "The Zcash Trailing Finality Layer Book";
 
-  inputs.nixpkgs.url = "github:nixos/nixpkgs/23.11";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
   outputs = { self, nixpkgs }:
   let
@@ -15,10 +15,11 @@
       buildInputs = with pkgs; [
         graphviz
         mdbook
-        mdbook-admonish
         mdbook-graphviz
-        mdbook-linkcheck
+        mdbook-linkcheck2
         mdbook-katex
+        # For util/preprocessor-admonish.py, which renders the `admonish` blocks.
+        python3
       ];
 
       src = ./.;

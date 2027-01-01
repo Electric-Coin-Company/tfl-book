@@ -4,7 +4,6 @@ authors = [
     "Daira-Emma Hopwood",
 ]
 language = "en"
-multilingual = false
 src = "src"
 title = "Zcash Trailing Finality Layer - v0.1.0"
 
@@ -19,6 +18,8 @@ build-dir = "build"
 [preprocessor.katex]
 macros = "macros.txt"
 renderer = ["html"]
+# Math in an admonition is rendered only once the admonition is no longer a code block.
+after = ["links", "admonish"]
 # This is needed in order for \href and \url links to work.
 trust = true
 # Left-aligned displaymath
@@ -28,14 +29,17 @@ fleqn = true
 default-theme = "light"
 additional-css = ["./css/mdbook-admonish.css"]
 
-[output.linkcheck]
+[output.linkcheck2]
 
 [preprocessor.graphviz]
 command = "mdbook-graphviz"
-after = ["links"]
+# mdbook-graphviz writes out every chapter's Markdown again, which changes the source of any math
+# that is still in it. So it runs once the math has been rendered.
+after = ["links", "katex"]
 output-to-file = true
 
+# Renders the `admonish` blocks, in place of mdbook-admonish, which does not support mdBook 0.5.
+# The blocks are styled by css/mdbook-admonish.css.
 [preprocessor.admonish]
-command = "mdbook-admonish"
-assets_version = "3.0.0" # do not edit: managed by `mdbook-admonish install`
-on_failure = "bail"
+command = "python3 util/preprocessor-admonish.py"
+after = ["links"]

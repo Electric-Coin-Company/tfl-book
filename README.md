@@ -30,15 +30,17 @@ Note: Nix users can rely on `flake.nix` which packages the final rendered HTML i
 
 ### Rust prerequisites
 
-- `cargo install mdbook`
-- `cargo install mdbook-admonish`
-- `cargo install mdbook-graphviz`
-- `cargo install mdbook-katex`
-- `cargo install mdbook-linkcheck`
+These are the versions that CI uses. The plugins must come from the same mdbook generation as `mdbook` itself: a plugin for mdbook 0.4 cannot read what mdbook 0.5 sends it.
+
+- `cargo install --locked mdbook@0.5.4`
+- `cargo install --locked mdbook-graphviz@0.3.1`
+- `cargo install --locked mdbook-katex@0.10.0`
+- `cargo install --locked mdbook-linkcheck2@0.13.0`
 
 ### Other prerequisites
 
 - `graphviz` - on debian-like: `sudo apt install graphviz`
+- `python3`, to run `util/preprocessor-admonish.py`. That renders the book’s `admonish` blocks in place of `mdbook-admonish`, which does not support mdbook 0.5.
 
 ## Rendering
 
