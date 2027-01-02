@@ -390,11 +390,11 @@ This strengthens the security property, relative to quantifying over a single ti
 
 ### Parameters
 
-Crosslink 2 is parameterized by a <span style="white-space: nowrap">bc‑confirmation‑depth $\sigma \in \mathbb{N}^+$</span> (as in Snap‑and‑Chat), a confirmation margin <span style="white-space: nowrap">$\margin \in \mathbb{N}^+$,</span> and a finalization gap bound $L \in \mathbb{N}^+$ with $L$ significantly greater <span style="white-space: nowrap">than $\sigma + \margin$.</span>
+Crosslink 2 is parameterized by a <span style="white-space: nowrap">bc‑confirmation‑depth $\sigma \in \mathbb{N}^+$</span> (as in Snap‑and‑Chat), a confirmation margin <span style="white-space: nowrap">$\margin \in \mathbb{N}^+$,</span> a voting wait <span style="white-space: nowrap">$\wait$,</span> and a finalization gap bound $L \in \mathbb{N}^+$ with $L$ significantly greater <span style="white-space: nowrap">than $\sigma + \margin$.</span>
 
 Each node $i$ always uses the fixed confirmation <span style="white-space: nowrap">depth $\sigma$</span> to obtain its view of the finalized chain <span style="white-space: nowrap">$\localfin_i^t \typecolon \bcvalidchain$.</span> Unlike in Snap‑and‑Chat or Crosslink 1, this is just a block chain; because we do not need sanitization, there is no need to express it as a log of transactions rather than blocks.
 
-Honest bft‑proposers and bft‑validators use a greater depth: they only propose and vote for snapshots that are at depth at least $\sigma + \margin$ in their own bc‑best‑chains. The margin is there so that a node whose bc‑best‑chain is a few blocks behind a validator’s has already confirmed a snapshot, at <span style="white-space: nowrap">depth $\sigma$,</span> by the time that the validator votes for it.
+Honest bft‑proposers and bft‑validators use a greater depth: they only propose and vote for snapshots that are at depth at least $\sigma + \margin$ in their own bc‑best‑chains. The margin is there so that a node whose bc‑best‑chain is a few blocks behind a validator’s has already confirmed a snapshot, at <span style="white-space: nowrap">depth $\sigma$,</span> by the time that the validator votes for it. The voting wait is a duration for which a validator waits before it votes, as specified under [$\Pi_{\bft}$ honest voting](#Πbft-honest-voting).
 
 Each node $i$ chooses a potentially different <span style="white-space: nowrap">bc‑confirmation‑depth $\mu \in \mathbb{N}$ where $0 < \mu \leq \sigma$</span> to obtain its view of the bounded‑available ledger at <span style="white-space: nowrap">time $t$</span>, <span style="white-space: nowrap">$(\localba_\mu)_i^t \typecolon \bcvalidchain$.</span> (We make the restriction $\mu \leq \sigma$ because there is no reason to choose a <span style="white-space: nowrap">larger $\mu$.)</span>
 
@@ -639,7 +639,7 @@ The finality rule for bft‑blocks in a given context is unchanged from origbft�
 
 #### Π<sub>bft</sub> honest proposal {#Πbft-honest-proposal}
 
-An honest proposer of a bft‑proposal $P$ chooses $P\dot\headersbc$ as the <span style="white-space: nowrap">$(\sigma + \margin)$‑block</span> tail of its bc‑best‑chain, provided that it is consistent with the [**Linearity rule**](#linearity-rule). If it would not be consistent with that rule, it sets $P\dot\headersbc$ to the same $\headersbc$ field as $P$’s parent bft‑block. It does not make proposals until its bc‑best‑chain is at least $\sigma + \margin + 1$ blocks long.
+An honest proposer of a bft‑proposal $P$ chooses the most recent snapshot that it could itself vote for. That is, $\snapshot(P)$ is the last bc‑block for which the [**Confirmed best‑chain criterion**](#confirmed-best-chain-criterion) and the [**Uncontested snapshot criterion**](#uncontested-snapshot-criterion) hold in the proposer’s own view. It sets $P\dot\headersbc$ to the <span style="white-space: nowrap">$\sigma + \margin$ bc‑headers</span> that follow that block in its bc‑best‑chain, provided that it is consistent with the [**Linearity rule**](#linearity-rule). If it would not be consistent with that rule, it sets $P\dot\headersbc$ to the same $\headersbc$ field as $P$’s parent bft‑block. It does not make proposals until its bc‑best‑chain is at least $\sigma + \margin + 1$ blocks long.
 
 ```admonish info collapsible=true title="Why σ + margin + 1?"
 If the length were less than $\sigma + \margin + 1$ blocks, it would be impossible to construct the $\headersbc$ field of the proposal.
@@ -666,15 +666,37 @@ In general the entire referenced bft‑chain needs to be validated, not just the
 In summary, the order of validation is important to avoid denial‑of‑service — but it already is in Bitcoin and Zcash.
 ```
 
-After updating its view, the validator will vote for a proposal $P$ *only if*:
+After updating its view, the <span style="white-space: nowrap">validator $v$</span> will vote for a proposal $P$ at <span style="white-space: nowrap">time $t$</span> *only if*:
 
-* <span id="valid-proposal-criterion"></span>**Valid proposal criterion:** it is bft‑proposal‑valid, and
-* <span id="confirmed-best-chain-criterion"></span>**Confirmed best‑chain criterion:** $\snapshot(P)$ is part of the validator’s bc‑best‑chain at a bc‑confirmation‑depth of at least <span style="white-space: nowrap">$\sigma + \margin$.</span>
+* <span id="valid-proposal-criterion"></span>**Valid proposal criterion:** $P$ is bft‑proposal‑valid.
+* <span id="confirmed-best-chain-criterion"></span>**Confirmed best‑chain criterion:** $\snapshot(P)$ is part of the validator’s bc‑best‑chain at a bc‑confirmation‑depth of at least <span style="white-space: nowrap">$\sigma + \margin$,</span> and it also was at <span style="white-space: nowrap">time $t - \wait$.</span> That is, <span style="white-space: nowrap">$\snapshot(P) \preceq_{\bc} \ch_v^{t-\wait} \trunc_{\bc}^{\sigma+\margin}$</span> and <span style="white-space: nowrap">$\snapshot(P) \preceq_{\bc} \ch_v^{t} \trunc_{\bc}^{\sigma+\margin}$.</span>
+* <span id="uncontested-snapshot-criterion"></span>**Uncontested snapshot criterion:** $\snapshot(P)$ is not contested in the validator’s view at <span style="white-space: nowrap">time $t$,</span> as defined below.
+
+Here $t - \wait$ means the time that is earlier than $t$ by the <span style="white-space: nowrap">duration $\wait$,</span> or <span style="white-space: nowrap">time $0$</span> if there is no such time.
+
+<span id="contested"></span>
+```admonish success "Definition: Contested"
+A bc‑block $S$ is **contested** in the view of <span style="white-space: nowrap">node $v$</span> at <span style="white-space: nowrap">time $t$</span> iff there is a bc‑valid‑chain $X$ in that view such that:
+* <span style="white-space: nowrap">$\localfin_v^t \preceq_{\bc} X$</span> and <span style="white-space: nowrap">$S \not\preceq_{\bc} X$;</span> and
+* either <span style="white-space: nowrap">$\score(X) \geq \score(\ch_v^{t-\wait})$,</span> or <span style="white-space: nowrap">$\height(\ch_v^t) - \height(X) \leq 2\,\margin$.</span>
+```
+
+Whenever its bc‑best‑chain changes, an honest validator relays the new chain to other nodes without delay.
 
 ```admonish info collapsible=true title="Why are proposals and votes at a greater depth than local confirmation?"
 A node only finalizes a block that it has locally confirmed, at <span style="white-space: nowrap">depth $\sigma$.</span> Suppose that validators voted for snapshots that were only at <span style="white-space: nowrap">depth $\sigma$</span> in their own bc‑best‑chains. A node that was one block behind a validator would not yet have confirmed such a snapshot when it became final. If the chain containing the snapshot were then overtaken, that node might never confirm it, and so would never finalize it.
 
 With the margin, suppose that an honest <span style="white-space: nowrap">validator $v$</span> votes for $P$ at <span style="white-space: nowrap">time $t$,</span> so that <span style="white-space: nowrap">$\snapshot(P) \preceq_{\bc} \ch_v^t \trunc_{\bc}^{\sigma+\margin}$.</span> Then any node whose bc‑best‑chain at some time descends from <span style="white-space: nowrap">$\ch_v^t \trunc_{\bc}^{\margin}$</span> has locally confirmed <span style="white-space: nowrap">$\snapshot(P)$.</span> That is because truncating such a chain by <span style="white-space: nowrap">$\sigma$ blocks</span> gives a chain that descends from <span style="white-space: nowrap">$\ch_v^t \trunc_{\bc}^{\sigma+\margin}$.</span> So it is enough for the node to have seen all but the last <span style="white-space: nowrap">$\margin$ blocks</span> of the validator’s bc‑best‑chain. This does not depend on any assumption about timing.
+```
+
+```admonish info collapsible=true title="Why do validators wait, and why do they not vote for a contested snapshot?"
+The confirmation margin protects nodes that were following the same chain as the validators. It does not help if an adversary shows the validators a chain that other nodes have not seen. Suppose that an adversary produces a bc‑chain in private and reveals it only to validators, who find a snapshot on it confirmed and vote for it. If the chain that everyone else is following then overtakes the revealed chain, the snapshot is final, but most nodes have never confirmed it, and so will not finalize it.
+
+So a validator makes its bc‑best‑chain known, and then waits. The wait should be long enough for other nodes to receive that chain, and for the chains that they follow to reach the validator in return. If some node still follows a chain without the snapshot, or if such a chain is close behind, then the validator finds the snapshot contested and does not vote for it.
+
+Each validator applies these criteria for itself. It cannot rely on the proposer to have waited, because the proposer may be controlled by the adversary.
+
+A chain that does not descend from the validator’s locally finalized chain is not considered. No node that has finalized the same blocks can follow such a chain, and counting it would stop finalization on both sides of a split that has already happened.
 ```
 
 ```admonish info collapsible=true title="Blocks in a bc‑best‑chain are by definition bc‑block‑valid. If we’re checking the **Confirmed best‑chain criterion**, why do we need to have separately checked that the blocks referenced by the headers are bc‑block‑valid?"

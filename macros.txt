@@ -20,6 +20,7 @@
 \snapshot:\mathsf{snapshot}
 \LF:\mathsf{LF}
 \margin:\mathsf{margin}
+\wait:\mathsf{wait}
 \snapshotlf:\snapshot(\LF(#1)\kern-0.1em)
 \checkpoint:\mathsf{checkpoint}
 \boolean:\mathsf{boolean}
