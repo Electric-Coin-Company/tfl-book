@@ -8,9 +8,13 @@ There are multiple developer orgs working on different proposed features for Zca
 
 We envision a *proof-of-stake transition path* as one of the potential paths within this tech-tree which is the primary protocol focus of this proposal. An example visualization of this Zcash Tech-Tree might look like this:
 
+<div role="figure" aria-label='A directed acyclic graph of features leading to "NU6 Protocol", including a series of steps labelled "PoS Transition".'>
+
 ```dot process
 {{#include ../diagrams/zcash-tech-tree-generic.dot}}
 ```
+
+</div>
 
 ## A Proof-of-Stake Transition Path
 
@@ -27,9 +31,13 @@ This book primarily focuses this first step: the transition to [PoW+TFL](../term
 
 With this approach, the Zcash Tech Tree with the [TFL](../terminology.md#definition-tfl) approach might look something like this:
 
+<div role="figure" aria-label='A directed acyclic graph of features leading to "NU6 Protocol", in which the steps labelled "PoS Transition" are "TFL v1", "Pure PoS v1", and "Pure PoS v2".'>
+
 ```dot process
 {{#include ../diagrams/zcash-tech-tree-tfl-steps.dot}}
 ```
+
+</div>
 
 ## Why Two Steps?
 

@@ -4,9 +4,13 @@ In Zcash currently, consensus relies solely on PoW, which only provides *probabi
 
 Let’s walk through an example of how Zcash’s current PoW with probabilistic finality can impede important use cases. Consider a PoW node which sees this block sequence at time `T=0`:
 
+<div role="figure" aria-label="A chain of seven blocks, labelled a to g.">
+
 ```dot process
 {{#include ../diagrams/pow-single-branch.dot}}
 ```
+
+</div>
 
 When should a user, wallet, or other system choose to act based on a transaction in a block?
 
@@ -14,9 +18,13 @@ For this example, let’s assume a bridging system may have received a deposit f
 
 At a later time, `T=1`, this same node may see a longer PoW chain which invalidates some previously seen blocks:
 
+<div role="figure" aria-label="The chain forks after block e. A dotted branch labelled T=0 holds blocks f and g, and a branch labelled T=1 holds blocks f', g', and h'.">
+
 ```dot process
 {{#include ../diagrams/pow-rollback.dot}}
 ```
+
+</div>
 
 The node has observed a longer chain ending at block `h'`, so PoW consensus calls for that new sequence to be treated as consensus. The previously seen blocks `f` and `g` are no longer part of the consensus history, and have been rolled back.
 
