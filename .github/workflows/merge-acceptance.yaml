@@ -1,26 +1,20 @@
 name: 'Check Rendering'
 on: pull_request
+
+permissions: {}
+
 jobs:
   check-render:
     runs-on: 'ubuntu-latest'
+    permissions:
+      contents: read
     steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
     - name: Rust Toolchain Version Diagnostics
       run: cargo --version --verbose && rustup --version
-    - name: Setup Graphviz
-      uses: ts-graphviz/setup-graphviz@v1
-    - uses: taiki-e/cache-cargo-install-action@v1
-      with:
-        tool: mdbook@0.5.4
-    - uses: taiki-e/cache-cargo-install-action@v1
-      with:
-        tool: mdbook-graphviz@0.3.1
-    - uses: taiki-e/cache-cargo-install-action@v1
-      with:
-        tool: mdbook-katex@0.10.0
-    - uses: taiki-e/cache-cargo-install-action@v1
-      with:
-        tool: mdbook-linkcheck2@0.13.0
-    - uses: actions/checkout@v3
+    - uses: ./.github/actions/mdbook-tools
     - name: Test the admonition preprocessor
       run: python3 -m doctest util/preprocessor-admonish.py
     - run: mdbook build
@@ -32,8 +26,12 @@ jobs:
   # Reference: https://github.com/marketplace/actions/install-nix
   check-flake:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-    - uses: actions/checkout@v3
-    - uses: cachix/install-nix-action@v22
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
     - run: nix build
     - run: nix flake check

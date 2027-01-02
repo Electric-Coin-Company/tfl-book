@@ -8,32 +8,27 @@ on:
 env:
   CARGO_TERM_COLOR: always
 
+permissions: {}
+
 jobs:
   render-and-deploy:
 
     runs-on: ubuntu-latest
 
+    permissions:
+      contents: write # to push the rendered site to the `gh-pages` branch
+
     steps:
-    # These initial steps set up the toolchain:
+    # Get the user content first, since it holds the action that installs the tools. The
+    # checkout keeps its credentials, which the push at the end needs.
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    # These steps set up the toolchain:
     - name: Rust Toolchain Version Diagnostics
       run: cargo --version --verbose && rustup --version
-    - name: Setup Graphviz
-      uses: ts-graphviz/setup-graphviz@v1
-    - uses: taiki-e/cache-cargo-install-action@v1
+    - uses: ./.github/actions/mdbook-tools
       with:
-        tool: mdbook@0.5.4
-    - uses: taiki-e/cache-cargo-install-action@v1
-      with:
-        tool: mdbook-graphviz@0.3.1
-    - uses: taiki-e/cache-cargo-install-action@v1
-      with:
-        tool: mdbook-katex@0.10.0
-    - uses: taiki-e/cache-cargo-install-action@v1
-      with:
-        tool: mdbook-linkcheck2@0.13.0
-
-    # Now get the user content:
-    - uses: actions/checkout@v3
+        cache: 'false'
 
     # Now render to the site:
 

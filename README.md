@@ -30,7 +30,7 @@ Note: Nix users can rely on `flake.nix` which packages the final rendered HTML i
 
 ### Rust prerequisites
 
-These are the versions that CI uses. The plugins must come from the same mdbook generation as `mdbook` itself: a plugin for mdbook 0.4 cannot read what mdbook 0.5 sends it.
+These are the versions that CI uses, which are set in `.github/actions/mdbook-tools/action.yml`. The plugins must come from the same mdbook generation as `mdbook` itself: a plugin for mdbook 0.4 cannot read what mdbook 0.5 sends it.
 
 - `cargo install --locked mdbook@0.5.4`
 - `cargo install --locked mdbook-graphviz@0.3.1`
