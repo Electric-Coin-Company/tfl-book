@@ -19,6 +19,7 @@
 \LOG:\mathsf{LOG}
 \snapshot:\mathsf{snapshot}
 \LF:\mathsf{LF}
+\margin:\mathsf{margin}
 \snapshotlf:\snapshot(\LF(#1)\kern-0.1em)
 \checkpoint:\mathsf{checkpoint}
 \boolean:\mathsf{boolean}
