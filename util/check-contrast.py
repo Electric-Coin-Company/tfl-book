@@ -16,9 +16,9 @@ pair is not passed by being skipped.
 
 This is the check of the Post-Quantum Zcash book, with this book's paths:
 https://github.com/zcash/pqzcash/blob/b0076eab3a62c6526fb96ccb071a357467ea7845/scripts/check-contrast.py
-It has pairs for admonitions and checks their other grounds, and it has not that book's pair
-for a DRAFT badge, which this book does not have. That repository is licensed under MIT or Apache-2.0, and this copy is under this
-repository's MIT licence.
+It has pairs for admonitions and checks their other grounds. It does not have that book's
+pair for a DRAFT badge, which is not used here. That repository is licensed under MIT or
+Apache-2.0, used here as MIT.
 """
 
 import colorsys

@@ -8,7 +8,7 @@ The `mdbook` tool renders the contents into a pretty format from `markdown` base
 
 ## GitHub CI
 
-There are three GitHub CI workflows:
+The GitHub CI workflows are:
 
 - `merge-acceptance.yaml`: triggers on `pull_request` to check that `mdbook build` succeeds and there aren’t dangling `md` files (e.g. you remove an entry in `SUMMARY.md` but forget to rm the file.)
 - `render-site.yaml`: triggers on `push` to `main` to render the site to https://daira.github.io/tfl-book/
