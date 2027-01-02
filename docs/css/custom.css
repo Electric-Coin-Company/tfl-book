@@ -1,0 +1,204 @@
+/* The themes' colours, where mdBook's own or those of css/mdbook-admonish.css fall short of the
+   contrast that WCAG 2 recommends: 4.5 to 1 for text, and 3 to 1 for the parts of controls that
+   are not text. util/check-contrast.py holds the built book to these, and with `--list` it
+   prints the ratio of every pair that it checks.
+
+   The overrides of mdBook's variables, and the rust theme's colours for admonitions, are those
+   of the Post-Quantum Zcash book:
+   https://github.com/zcash/pqzcash/blob/4d08a1226781567110344239b878f19a900edb63/book/custom.css
+   That repository is licensed under MIT or Apache-2.0, and this copy is under this
+   repository's MIT licence. */
+
+/* The coal theme's text, slightly whiter than mdBook's: its body text is 7.1 to 1 against the
+   background, and its sidebar text 6.1 to 1. These are 9.8 and 8.1. Its two blues are lighter
+   at the same hue, since they were under the 4.5 to 1 that text needs: links at 3.8 are 7.2
+   here, and the sidebar's active entry at 2.8 is 5.6. */
+.coal {
+    --fg: #b6bfc7;
+    --sidebar-fg: #bcc6cf;
+    --links: #5eabd4;
+    --sidebar-active: #76a8d6;
+    --icons: #7a838b;
+    --icons-hover: #f3f5f7;
+}
+
+/* The navy theme's two blues were also under 4.5 to 1: links at 3.7, and the sidebar's active
+   entry at 2.8. With coal's lighter ones they are 6.9 and 5.4. */
+.navy {
+    --links: #5eabd4;
+    --sidebar-active: #76a8d6;
+    --icons: #82838f;
+    --icons-hover: #f7f7f9;
+}
+
+/* The menu bar's title and controls take `--icons`, which mdBook sets below what text needs
+   against the page in every theme but the light one: 3.5 to 1 in rust, 2.0 in coal, 3.8 in
+   navy, 4.0 in ayu. Each is moved, at its own hue, to just over 4.5; coal's and navy's are
+   above. Rust's links, at 3.7 on its light page, are darker, at 4.9.
+
+   Moving `--icons` brought it nearer to the colour of a control under the pointer, so that
+   colour moves further: to black on rust's light page and near white on the dark ones. This is
+   a preference and not something WCAG asks for.
+
+   A link has no underline, so its colour has to set it apart from the text around it. On the
+   light and rust pages the text is near black, and a link cannot be both dark enough against
+   the page and much lighter than the text. So there the links are more saturated than
+   mdBook's. */
+.light {
+    --links: #006bd4;
+}
+
+.rust {
+    --links: #12629d;
+    --icons: #60616b;
+    --icons-hover: #000000;
+}
+
+.ayu {
+    --icons: #80818d;
+    --icons-hover: #f4f5f7;
+}
+
+/* A section without a page of its own renders as a draft in the sidebar, in mdBook's draft
+   colour, which is near the sidebar's ground in every theme: between 1.7 and 3.1 to 1. Derive
+   it from the sidebar's text instead, so that a draft entry stays readable. */
+:root, .light, .rust, .coal, .navy, .ayu {
+    --sidebar-non-existant: color-mix(in srgb, var(--sidebar-fg) 70%, var(--sidebar-bg));
+}
+
+/* The ground and the text of an admonition in each theme. They are those of
+   css/mdbook-admonish.css, named here so that util/check-contrast.py can read them, except in
+   the rust theme. That stylesheet puts the rust theme's admonitions on the sidebar's dark
+   ground, where a link, whose colour is chosen for the light page, is under 3 to 1. Here they
+   are on a light ground with the page's text colour. */
+.light {
+    --admonition-bg: var(--bg);
+    --admonition-fg: var(--fg);
+}
+
+.navy {
+    --admonition-bg: var(--sidebar-bg);
+    --admonition-fg: var(--fg);
+}
+
+.coal,
+.ayu {
+    --admonition-bg: var(--theme-hover);
+    --admonition-fg: var(--fg);
+}
+
+.rust {
+    --admonition-bg: #f5ede4;
+    --admonition-fg: var(--fg);
+}
+
+:is(.light, .rust, .coal, .navy, .ayu) :is(.admonition) {
+    color: var(--admonition-fg);
+    background-color: var(--admonition-bg);
+}
+
+/* The rust theme's colours for each kind of admonition: its border and icon, its ground, and
+   the ground of its title. They are muted, to go with the theme. Based on:
+   https://github.com/tommilligan/mdbook-admonish/issues/172 */
+
+/* Note - muted blue */
+.rust :is(.admonition):is(.admonish-note) {
+    border-color: #6b8fb3;
+    background-color: #e8f0f7;
+}
+.rust :is(.admonish-note) > :is(.admonition-title, summary.admonition-title) {
+    background-color: #d5e4f0;
+}
+.rust :is(.admonish-note) > :is(.admonition-title, summary.admonition-title)::before {
+    background-color: #6b8fb3;
+}
+
+/* Info - muted teal */
+.rust :is(.admonition):is(.admonish-info, .admonish-todo) {
+    border-color: #5a94aa;
+    background-color: #e6f3f7;
+}
+.rust :is(.admonish-info, .admonish-todo) > :is(.admonition-title, summary.admonition-title) {
+    background-color: #d0e8f0;
+}
+.rust :is(.admonish-info, .admonish-todo) > :is(.admonition-title, summary.admonition-title)::before {
+    background-color: #5a94aa;
+}
+
+/* Tip - muted green */
+.rust :is(.admonition):is(.admonish-tip, .admonish-hint, .admonish-important) {
+    border-color: #5a9a82;
+    background-color: #e8f5f0;
+}
+.rust :is(.admonish-tip, .admonish-hint, .admonish-important) > :is(.admonition-title, summary.admonition-title) {
+    background-color: #d5ebe5;
+}
+.rust :is(.admonish-tip, .admonish-hint, .admonish-important) > :is(.admonition-title, summary.admonition-title)::before {
+    background-color: #5a9a82;
+}
+
+/* Success - soft sage */
+.rust :is(.admonition):is(.admonish-success, .admonish-check, .admonish-done) {
+    border-color: #6a9a6a;
+    background-color: #ecf5ec;
+}
+.rust :is(.admonish-success, .admonish-check, .admonish-done) > :is(.admonition-title, summary.admonition-title) {
+    background-color: #dceadc;
+}
+.rust :is(.admonish-success, .admonish-check, .admonish-done) > :is(.admonition-title, summary.admonition-title)::before {
+    background-color: #6a9a6a;
+}
+
+/* Warning - rust orange */
+.rust :is(.admonition):is(.admonish-warning, .admonish-caution, .admonish-attention) {
+    border-color: #c07850;
+    background-color: #f7ede5;
+}
+.rust :is(.admonish-warning, .admonish-caution, .admonish-attention) > :is(.admonition-title, summary.admonition-title) {
+    background-color: #f0e0d0;
+}
+.rust :is(.admonish-warning, .admonish-caution, .admonish-attention) > :is(.admonition-title, summary.admonition-title)::before {
+    background-color: #c07850;
+}
+
+/* Danger/Error - muted red */
+.rust :is(.admonition):is(.admonish-danger, .admonish-error) {
+    border-color: #b75555;
+    background-color: #f7e8e8;
+}
+.rust :is(.admonish-danger, .admonish-error) > :is(.admonition-title, summary.admonition-title) {
+    background-color: #ecd5d5;
+}
+.rust :is(.admonish-danger, .admonish-error) > :is(.admonition-title, summary.admonition-title)::before {
+    background-color: #b75555;
+}
+
+/* Bug - muted mauve */
+.rust :is(.admonition):is(.admonish-bug) {
+    border-color: #b76a8a;
+    background-color: #f7e8f0;
+}
+.rust :is(.admonish-bug) > :is(.admonition-title, summary.admonition-title) {
+    background-color: #ead5e0;
+}
+.rust :is(.admonish-bug) > :is(.admonition-title, summary.admonition-title)::before {
+    background-color: #b76a8a;
+}
+
+/* Example - muted purple */
+.rust :is(.admonition):is(.admonish-example) {
+    border-color: #8a72aa;
+    background-color: #f0eaf5;
+}
+.rust :is(.admonish-example) > :is(.admonition-title, summary.admonition-title) {
+    background-color: #e0d5ea;
+}
+.rust :is(.admonish-example) > :is(.admonition-title, summary.admonition-title)::before {
+    background-color: #8a72aa;
+}
+
+/* The mark that links to an admonition, shown beside its title under the pointer. */
+.rust .admonition-anchor-link:link,
+.rust .admonition-anchor-link:visited {
+    color: var(--admonition-fg);
+}
