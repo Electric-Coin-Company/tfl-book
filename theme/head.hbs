@@ -1,0 +1,10 @@
+{{!--
+  KaTeX's stylesheet, for the math that mdbook-katex renders. mdbook-katex would link it without an
+  integrity hash, so book.toml turns that link off, and this is the link in its place. The
+  stylesheet is the one of KaTeX 0.16.4, which is the version that mdbook-katex 0.10.0 links, and
+  the hash is that of dist/katex.min.css in the npm package katex@0.16.4.
+
+  A stylesheet cannot carry hashes for the fonts that it loads. Those are pinned only by the
+  version in their address, which is relative to this one.
+--}}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css" integrity="sha384-vKruj+a13U8yHIkAyGgK1J3ArTLzrFGBbBc0tDp4ad/EyewESeXE/Iv67Aj8gKZ0" crossorigin="anonymous">
