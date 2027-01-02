@@ -672,6 +672,8 @@ After updating its view, the <span style="white-space: nowrap">validator $v$</sp
 * <span id="confirmed-best-chain-criterion"></span>**Confirmed best‑chain criterion:** $\snapshot(P)$ is part of the validator’s bc‑best‑chain at a bc‑confirmation‑depth of at least <span style="white-space: nowrap">$\sigma + \margin$,</span> and it also was at <span style="white-space: nowrap">time $t - \wait$.</span> That is, <span style="white-space: nowrap">$\snapshot(P) \preceq_{\bc} \ch_v^{t-\wait} \trunc_{\bc}^{\sigma+\margin}$</span> and <span style="white-space: nowrap">$\snapshot(P) \preceq_{\bc} \ch_v^{t} \trunc_{\bc}^{\sigma+\margin}$.</span>
 * <span id="uncontested-snapshot-criterion"></span>**Uncontested snapshot criterion:** $\snapshot(P)$ is not contested in the validator’s view at <span style="white-space: nowrap">time $t$,</span> as defined below.
 
+<span id="repeat-exemption"></span>**Repeat exemption:** The last two criteria do not apply to a proposal whose $\headersbc$ field is the same as that of its parent bft‑block.
+
 Here $t - \wait$ means the time that is earlier than $t$ by the <span style="white-space: nowrap">duration $\wait$,</span> or <span style="white-space: nowrap">time $0$</span> if there is no such time.
 
 <span id="contested"></span>
@@ -697,6 +699,14 @@ So a validator makes its bc‑best‑chain known, and then waits. The wait shoul
 Each validator applies these criteria for itself. It cannot rely on the proposer to have waited, because the proposer may be controlled by the adversary.
 
 A chain that does not descend from the validator’s locally finalized chain is not considered. No node that has finalized the same blocks can follow such a chain, and counting it would stop finalization on both sides of a split that has already happened.
+```
+
+```admonish info collapsible=true title="Why is a proposal that repeats its parent’s snapshot exempt?"
+An honest proposer repeats its parent’s snapshot when it cannot propose a later one. If validators applied the criteria above to such proposals, $\Pi_{\bft}$ could stop making progress for good. Suppose that a bft‑block with <span style="white-space: nowrap">snapshot $S$</span> has been notarized but is not yet final, and that the bc‑chain containing $S$ is then overtaken. Because of the [**Linearity rule**](#linearity-rule), a proposer that follows the new chain can only <span style="white-space: nowrap">repeat $S$.</span> A validator that follows the new chain does not have $S$ in its bc‑best‑chain at all. So without the exemption no proposal could gather votes, and nothing more would become final.
+
+A repeated snapshot commits validators to nothing new, because it was voted for under the criteria above when the parent was notarized. With the exemption, a proposal that can always be made can always be voted for, so these criteria cannot stop $\Pi_{\bft}$ from notarizing and finalizing blocks. The notarized block then becomes final, and the nodes that had confirmed $S$ return to its chain, as described under [Locally finalized chain](#locally-finalized-chain).
+
+An alternative would be to relax the **Confirmed best‑chain criterion**, so that a validator could vote for any snapshot that it had ever seen confirmed. That would go too far: after a deep rollback, a single adversarial proposer could have later blocks of the abandoned chain finalized.
 ```
 
 ```admonish info collapsible=true title="Blocks in a bc‑best‑chain are by definition bc‑block‑valid. If we’re checking the **Confirmed best‑chain criterion**, why do we need to have separately checked that the blocks referenced by the headers are bc‑block‑valid?"
