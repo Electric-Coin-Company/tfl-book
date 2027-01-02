@@ -9,23 +9,18 @@
 \Origin:\mathcal{O}
 \dot:\mathsf{.}
 \null:\varnothing
-\tab:\hspace{2em}
-\gets:\leftarrow
 
-\let:\text{let }
 \if:\text{if }
 \otherwise:\text{otherwise.}
-\then:\text{:}
-\else:\text{else:}
-\mut:\text{mut }
 \Time:\mathsf{Time}
 \Node:\mathsf{Node}
 \starchain:\star\textsf{-chain}
 \starblock:\star\textsf{-block}
 \LOG:\mathsf{LOG}
-\candidate:\mathsf{candidate}
 \snapshot:\mathsf{snapshot}
 \LF:\mathsf{LF}
+\margin:\mathsf{margin}
+\wait:\mathsf{wait}
 \snapshotlf:\snapshot(\LF(#1)\kern-0.1em)
 \checkpoint:\mathsf{checkpoint}
 \boolean:\mathsf{boolean}
@@ -49,7 +44,6 @@
 \bctransaction:\textsf{bc-transaction}
 \isstalledblock:\textsf{is-stalled-block}
 \iscoinbaseonlyblock:\textsf{is-coinbase-only-block}
-\updatefin:\textsf{update-fin}
 \headersbc:\mathsf{headers\_bc}
 \blockbc:\mathsf{block\_bc}
 \bcisforked:\mathsf{bc\_is\_forked}
@@ -62,7 +56,6 @@
 \ch:\mathsf{ch}
 \localfin:\mathsf{fin}\kern0.04em
 \localba:\mathsf{ba}
-\candidate:\mathsf{candidate}
 \xlog:\mathsf{log}
 \GST:\mathsf{GST}
 \GAT:\mathsf{GAT}

@@ -254,7 +254,7 @@ The terminology commonly used in the block‑chain community does not distinguis
 
 The definition of <span style="white-space: nowrap">$\star$bc‑block‑validity</span> is such that it is hard for a block producer to extend a <span style="white-space: nowrap">$\star$bc‑valid‑chain</span> unless they are selected by a random process that chooses a block producer in proportion to their resources with an approximately known and consistent time distribution, subject to some assumption about the total proportion of resources held by honest nodes.
 
-There is a function $\score \typecolon \star\bcvalidchain \to \Score$, with <span style="white-space: nowrap">$<$ a [strict total ordering](https://proofwiki.org/wiki/Definition:Strict_Total_Ordering)</span> <span style="white-space: nowrap">on $\Score$.</span> An honest node will choose one of the <span style="white-space: nowrap">$\star$bc‑valid‑chains</span> with highest score as the <span style="white-space: nowrap">$\star$bc‑best‑chain</span> in its view. Any rule can be specified for breaking ties.
+There is a function $\score \typecolon \star\bcvalidchain \to \Score$, with <span style="white-space: nowrap">$<$ a [strict total ordering](https://proofwiki.org/wiki/Definition:Strict_Total_Ordering)</span> <span style="white-space: nowrap">on $\Score$.</span> An honest origbc‑node will choose one of the origbc‑valid‑chains with highest score as the origbc‑best‑chain in its view. Any rule can be specified for breaking ties. An honest bc‑node chooses in the same way among a subset of the bc‑valid‑chains in its view, as specified by the [**Finalized prefix criterion**](#finalized-prefix-criterion).
 
 The $\score$ function is required to satisfy $\score(H \trunc_{\!\starbc}^1) \lt \score(H)$ for any non‑genesis <span style="white-space: nowrap">$\star$bc‑valid‑chain $H$.</span>
 
@@ -390,9 +390,11 @@ This strengthens the security property, relative to quantifying over a single ti
 
 ### Parameters
 
-Crosslink 2 is parameterized by a <span style="white-space: nowrap">bc‑confirmation‑depth $\sigma \in \mathbb{N}^+$</span> (as in Snap‑and‑Chat), and also a finalization gap bound $L \in \mathbb{N}^+$ with $L$ significantly greater <span style="white-space: nowrap">than $\sigma$.</span>
+Crosslink 2 is parameterized by a <span style="white-space: nowrap">bc‑confirmation‑depth $\sigma \in \mathbb{N}^+$</span> (as in Snap‑and‑Chat), a confirmation margin <span style="white-space: nowrap">$\margin \in \mathbb{N}^+$,</span> a voting wait <span style="white-space: nowrap">$\wait$,</span> and a finalization gap bound $L \in \mathbb{N}^+$ with $L$ significantly greater <span style="white-space: nowrap">than $\sigma + \margin$.</span>
 
 Each node $i$ always uses the fixed confirmation <span style="white-space: nowrap">depth $\sigma$</span> to obtain its view of the finalized chain <span style="white-space: nowrap">$\localfin_i^t \typecolon \bcvalidchain$.</span> Unlike in Snap‑and‑Chat or Crosslink 1, this is just a block chain; because we do not need sanitization, there is no need to express it as a log of transactions rather than blocks.
+
+Honest bft‑proposers and bft‑validators use a greater depth: they only propose and vote for snapshots that are at depth at least $\sigma + \margin$ in their own bc‑best‑chains. The margin is there so that a node whose bc‑best‑chain is a few blocks behind a validator’s has already confirmed a snapshot, at <span style="white-space: nowrap">depth $\sigma$,</span> by the time that the validator votes for it. The voting wait is a duration for which a validator waits before it votes, as specified under [$\Pi_{\bft}$ honest voting](#Πbft-honest-voting).
 
 Each node $i$ chooses a potentially different <span style="white-space: nowrap">bc‑confirmation‑depth $\mu \in \mathbb{N}$ where $0 < \mu \leq \sigma$</span> to obtain its view of the bounded‑available ledger at <span style="white-space: nowrap">time $t$</span>, <span style="white-space: nowrap">$(\localba_\mu)_i^t \typecolon \bcvalidchain$.</span> (We make the restriction $\mu \leq \sigma$ because there is no reason to choose a <span style="white-space: nowrap">larger $\mu$.)</span>
 
@@ -404,7 +406,7 @@ Choosing $\mu \lt \sigma$ is at the node’s own risk and may increase the risk 
 
 Consider, roughly speaking, the number of bc‑blocks that are not yet finalized at <span style="white-space: nowrap">time $t$</span> (a more precise definition will be given in the section on [$\Pi_{\bc}$ changes from $\Pi_{\origbc}$](#Πbc-changes-from-Πorigbc)). We call this the “finality gap” at <span style="white-space: nowrap">time $t$.</span> Under an assumption about the distribution of bc‑block intervals, if this gap stays roughly constant then it corresponds to the approximate time that transactions take to be finalized after being included in a bc‑block (if they are finalized at all) just prior to <span style="white-space: nowrap">time $t$.</span>
 
-As explained in detail by [The Arguments for Bounded Availability and Finality Overrides](./the-arguments-for-bounded-availability-and-finality-overrides.md), if this bound exceeds a threshold $L$, then it likely signals an exceptional or emergency condition, in which it is undesirable to keep accepting user transactions that spend funds into new bc‑blocks. In practice, $L$ should be *at least* $2\sigma$.
+As explained in detail by [The Arguments for Bounded Availability and Finality Overrides](./the-arguments-for-bounded-availability-and-finality-overrides.md), if this bound exceeds a threshold $L$, then it likely signals an exceptional or emergency condition, in which it is undesirable to keep accepting user transactions that spend funds into new bc‑blocks. In practice, $L$ should be *at least* $2(\sigma + \margin)$.
 
 The condition that the network enters in such cases will be called “Stalled Mode”. For a given higher‑level transaction protocol, we can define a policy for which bc‑blocks will be accepted in Stalled Mode. This will be modelled by a predicate <span style="white-space: nowrap">$\isstalledblock \typecolon \bcblock \to \boolean$.</span> A bc‑block for which $\isstalledblock$ returns $\true$ is called a “stalled block”.
 
@@ -419,8 +421,8 @@ In practice a node's view of the finalized chain, <span style="white-space: nowr
 ### Structural additions
 
 1. Each bc‑header has, in addition to origbc‑header fields, a $\contextbft$ field that commits to a bft‑block.
-2. Each bft‑proposal has, in addition to origbft‑proposal fields, a $\headersbc$ field containing a sequence of exactly <span style="white-space: nowrap">$\sigma$ bc‑headers</span> (zero‑indexed, deepest first).
-3. Each non‑genesis bft‑block has, in addition to origbft‑block fields, a $\headersbc$ field containing a sequence of exactly <span style="white-space: nowrap">$\sigma$ bc‑headers</span> (zero-indexed, deepest first). The genesis bft‑block has <span style="white-space: nowrap">$\headersbc = \null$.</span>
+2. Each bft‑proposal has, in addition to origbft‑proposal fields, a $\headersbc$ field containing a sequence of exactly <span style="white-space: nowrap">$\sigma + \margin$ bc‑headers</span> (zero‑indexed, deepest first).
+3. Each non‑genesis bft‑block has, in addition to origbft‑block fields, a $\headersbc$ field containing a sequence of exactly <span style="white-space: nowrap">$\sigma + \margin$ bc‑headers</span> (zero-indexed, deepest first). The genesis bft‑block has <span style="white-space: nowrap">$\headersbc = \null$.</span>
 
 For a bft‑block or bft‑proposal $B$, define $$
 \begin{array}{rl}
@@ -432,30 +434,31 @@ For a bft‑block or bft‑proposal $B$, define $$
 $$
 For a bc‑block $H$, define $$
 \begin{array}{rl}
-\hphantom{\snapshot(B)}\LF(H) &\!\!\!\!:= \bftlastfinal(H\dot\contextbft) \\
-                \candidate(H) &\!\!\!\!:= \lastcommonancestor(\snapshotlf{H}, H \trunc_{\bc}^\sigma)
+\hphantom{\snapshot(B)}\LF(H) &\!\!\!\!:= \bftlastfinal(H\dot\contextbft)
 \end{array}
 $$
 
-When $H$ is the tip of a node’s bc‑best‑chain, $\candidate(H)$ will give the candidate finalization point, subject to a condition described below that prevents local rollbacks.
+We call $\snapshotlf{H}$ the *last final snapshot* <span style="white-space: nowrap">of $H$.</span> It is objective: it depends only on $H$ and the bft‑chain that $H$ commits to, and not on any node’s view.
 
 ```admonish info collapsible=true title="Use of the headers_bc field, and its relation to the ch field in Snap‑and‑Chat."
 For a bft‑proposal or <span style="white-space: nowrap">bft‑block $B$,</span> the role of the bc‑chain snapshot referenced by $B\dot\headersbc[0] \trunc_{\bc}^1$ is comparable to the <span style="white-space: nowrap">$\Pi_{\lc}$ snapshot</span> referenced by $B\dot\ch$ in the Snap‑and‑Chat construction from [[NTT2020]](https://eprint.iacr.org/2020/1091.pdf). The motivation for the additional headers is to demonstrate, to any party that sees a bft‑proposal (resp. bft‑block), that the snapshot had been confirmed when the proposal (resp. the block’s proposal) was made.
 
-Typically, a node that is validating an honest bft‑proposal or bft‑block will have seen at least the snapshotted bc‑block (and possibly some of the subsequent bc‑blocks in the $\headersbc$ chain) before. For this not to be the case, the validator’s bc‑best‑chain would have to be more than <span style="white-space: nowrap">$\sigma$ bc‑blocks</span> behind the honest proposer’s bc‑best‑chain at a given time, which would violate the **Prefix Consistency** property <span style="white-space: nowrap">of $\Pi_{\bc}$.</span>
+Typically, a node that is validating an honest bft‑proposal or bft‑block will have seen at least the snapshotted bc‑block (and possibly some of the subsequent bc‑blocks in the $\headersbc$ chain) before. For this not to be the case, the validator’s bc‑best‑chain would have to be more than <span style="white-space: nowrap">$\sigma + \margin$ bc‑blocks</span> behind the honest proposer’s bc‑best‑chain at a given time, which would violate the **Prefix Consistency** property <span style="white-space: nowrap">of $\Pi_{\bc}$.</span>
 
 If the headers do not connect to any bc‑valid‑chain known to the validator, then the validator should be suspicious that the proposer might not be honest. It can assign a lower priority to validating the proposal in this case, or simply drop it. The latter option could drop a valid proposal, but this does not in practice cause a problem as long as a sufficient number of validators are properly synced (so that **Prefix Consistency** holds for them).
 
-If the headers *do* connect to a known bc‑valid‑chain, it could still be the case that the whole header chain up to and including $B\dot\headersbc[\sigma-1]$ is not a bc‑valid‑chain. Therefore, to limit denial‑of‑service attacks the validator should first check the Proofs‑of‑Work and difficulty adjustment <span style="white-space: nowrap">—which it can do locally using only the headers—</span> before attempting to download and validate any bc‑blocks that it has not already seen. This is why we include the full headers rather than just the block hashes. Nodes may “trim” (i.e. not explicitly store) headers in a bft‑block that overlap with those referred to by its <span style="white-space: nowrap">ancestor bft‑block(s).</span>
+If the headers *do* connect to a known bc‑valid‑chain, it could still be the case that the whole header chain up to and including $B\dot\headersbc[\sigma+\margin-1]$ is not a bc‑valid‑chain. Therefore, to limit denial‑of‑service attacks the validator should first check the Proofs‑of‑Work and difficulty adjustment <span style="white-space: nowrap">—which it can do locally using only the headers—</span> before attempting to download and validate any bc‑blocks that it has not already seen. This is why we include the full headers rather than just the block hashes. Nodes may “trim” (i.e. not explicitly store) headers in a bft‑block that overlap with those referred to by its <span style="white-space: nowrap">ancestor bft‑block(s).</span>
 ```
 
 ```admonish info collapsible=true title="Why is a distinguished value needed for the headers_bc field in the genesis bft‑block?"
 It would be conceptually nice for $\Origin_{\bft}\dot\mathsf{headers}[0] \trunc_{\bc}^1$ to refer to $\Origin_{\bc}$, as well as $\Origin_{\bc}\dot\contextbft$ being $\Origin_{\bft}$ so that <span style="white-space: nowrap">$\bftlastfinal(\Origin_{\bc}\dot\contextbft) = \Origin_{\bft}$.</span> That reflects the fact that we know <span style="white-space: nowrap">“from the start”</span> that neither genesis block can be rolled back.
 
-This is not literally implementable using block hashes because it would involve a hash cycle, but we achieve the same effect by defining a $\snapshot$ function that allows us to “patch” $\snapshot(\Origin_{\bft})$ <span style="white-space: nowrap">to be $\Origin_{\bc}$.</span> We do it this way around rather than “patching” the link from a bc‑block to a bft‑block, because the genesis bft‑block already needs a special case since there are not <span style="white-space: nowrap">$\sigma$ bc‑headers</span> available.
+This is not literally implementable using block hashes because it would involve a hash cycle, but we achieve the same effect by defining a $\snapshot$ function that allows us to “patch” $\snapshot(\Origin_{\bft})$ <span style="white-space: nowrap">to be $\Origin_{\bc}$.</span> We do it this way around rather than “patching” the link from a bc‑block to a bft‑block, because the genesis bft‑block already needs a special case since there are not <span style="white-space: nowrap">$\sigma + \margin$ bc‑headers</span> available.
 ```
 
 ```admonish info collapsible=true title="Why is the context_bft field needed? Why not use a final_bft field to refer directly to the last final bft‑block before the context block?"
+The $\contextbft$ field is what makes the last final snapshot of a bc‑block objective. A consensus rule cannot depend on a node’s view, so the [**Finality depth rule**](#finality-depth-rule) needs it. It also gives every bc‑chain an objective record of a finalization point. Consider a node that has $H$ as its bc‑best‑chain. By the [**Local fin‑floor lemma**](#local-fin-floor), it has finalized every prefix of the last final snapshot of $H$ that is at depth at least $\sigma$ <span style="white-space: nowrap">in $H$.</span> Its locally finalized chain can be further ahead, because that also takes account of final bft‑blocks that $H$ does not yet refer to.
+
 The finality of some bft‑block is only defined in the context of another bft‑block. One possible design would be for a bc‑block to have both $\mathsf{final\_bft}$ and $\contextbft$ fields, so that the finality of $\mathsf{final\_bft}$ could be checked objectively in the context <span style="white-space: nowrap">of $\contextbft$.</span>
 
 However, specifying just the context block is sufficient information to determine its last final ancestor. There would never be any need to give a context block and a final ancestor that is not the last one. The $\bftlastfinal$ function can be computed efficiently for typical BFT protocols. Therefore, having just the $\contextbft$ field is sufficient.
@@ -470,34 +473,50 @@ Each node $i$ keeps track of a “locally finalized” <span style="white-space
 Node $i$ has **Local finalization linearity** up to time $t$ iff the time series of <span style="white-space: nowrap">bc‑blocks $\localfin_i^{r \,\leq\, t}$</span> is <span style="white-space: nowrap">[bc‑linear](#notation).</span>
 ```
 
-When <span style="white-space: nowrap">node $i$’s bc‑best‑chain view</span> is updated <span style="white-space: nowrap">from $\ch_i^s$ to $\ch_i^t$,</span> <span style="white-space: nowrap">the node’s $\localfin_i^t$</span> will become $\candidate(\ch_i^t)$ if and only if this is a descendant <span style="white-space: nowrap">of $\localfin_i^s$.</span> <span style="white-space: nowrap">Otherwise $\localfin_i^t$ will stay at $\localfin_i^s$.</span> This guarantees **Local finalization linearity** by construction.
+A node finalizes a bc‑block once it has both confirmed that block in its own bc‑best‑chain, and seen a final bft‑block whose snapshot contains it. The two can happen in either order.
 
-If when making this update, $\candidate(\ch_i^t) \conflicts \localfin_i^s$ (i.e. $\candidate(\ch_i^t)$ and $\localfin_i^s$ are on different forks), then the node should record a finalization safety hazard. This can only happen if global safety assumptions are violated. Note that **Local finalization linearity** on each node is *not* sufficient for [**Assured Finality**](#assured-finality), but it is necessary.
+<span id="locally-confirmed"></span>
+```admonish success "Definition: Locally confirmed"
+A bc‑block $N$ is **locally confirmed** by <span style="white-space: nowrap">node $i$</span> at <span style="white-space: nowrap">time $t$</span> iff <span style="white-space: nowrap">$N \preceq_{\bc} \ch_i^r \trunc_{\bc}^\sigma$</span> for some <span style="white-space: nowrap">time $r \leq t$.</span>
+```
 
-This can be expressed by the following state update algorithm, where $s$ is the time of the last update and $t$ is the time of the current update:
+Let $\mathcal{E}_i^{r,t}$ be the set of bc‑blocks $N$ such that:
+* $N$ is locally confirmed by <span style="white-space: nowrap">node $i$</span> at <span style="white-space: nowrap">time $r$;</span> and
+* <span style="white-space: nowrap">$N \preceq_{\bc} \snapshot(\bftlastfinal(C))$</span> for some bft‑valid‑block $C$ in <span style="white-space: nowrap">node $i$’s view</span> at <span style="white-space: nowrap">time $t$.</span>
 
-$$
-\updatefin(\mut \localfin_i, \ch_i^t, s): \\
-\tab \let N = \candidate(\ch_i^t) \\
-\tab \if N \succeq \localfin_i^s \then \\
-\tab\tab \localfin_i^t \gets N \\
-\tab \else \\
-\tab\tab \localfin_i^t \gets \localfin_i^s \\
-\tab\tab \if N \not\preceq \localfin_i^s \then \\
-\tab\tab\tab \text{record finalization safety hazard}
-$$
+To *advance* from a bc‑block $X$ over such a set, take $X$ together with the blocks in the set that descend from it. The result is the last of these blocks that agrees with all of the others. If they are all on one chain, that is the last block of the chain; otherwise it is the block from which the chain first forks.
 
-A safety hazard record should include $\ch_i^t$ and the history of $\localfin_i$ updates including and since the last one that was an ancestor of $N$.
+<span id="fin-update"></span>
+When <span style="white-space: nowrap">node $i$’s view</span> changes at <span style="white-space: nowrap">time $t$,</span> with its previous update at <span style="white-space: nowrap">time $s$,</span> it does the following in order:
+
+1. It advances from $\localfin_i^s$ <span style="white-space: nowrap">over $\mathcal{E}_i^{s,t}$,</span> to give a <span style="white-space: nowrap">block $N$.</span>
+2. It chooses $\ch_i^t$ as specified by the [**Finalized prefix criterion**](#finalized-prefix-criterion), among chains that descend <span style="white-space: nowrap">from $N$.</span>
+3. It advances from $N$ <span style="white-space: nowrap">over $\mathcal{E}_i^{t,t}$,</span> to <span style="white-space: nowrap">give $\localfin_i^t$.</span>
+
+Step 1 moves a node to a different chain when it learns that a block it had already confirmed is final. Step 3 takes account of the blocks that the new bc‑best‑chain confirms.
+
+This guarantees **Local finalization linearity** by construction. Note that **Local finalization linearity** on each node is *not* sufficient for [**Assured Finality**](#assured-finality), but it is necessary.
+
+If two blocks in $\mathcal{E}_i^{t,t}$ conflict, then the node should record a finalization safety hazard. This can only happen if global safety assumptions are violated. A safety hazard record should include the conflicting blocks, and the bft‑blocks that made them members of the set.
 
 <span id="local-fin-depth"></span>
 ```admonish success "Lemma: Local fin‑depth"
 In any execution of Crosslink 2, for any <span style="white-space: nowrap">node $i$</span> that is honest at <span style="white-space: nowrap">time $t$,</span> there exists a <span style="white-space: nowrap">time $r \leq t$</span> <span style="white-space: nowrap">such that $\localfin_i^t \preceq \ch_i^r \trunc_{\bc}^\sigma$.</span>
 
-Proof: By the definition of $\candidate$ we have $\candidate(\ch_i^u) \preceq \ch_i^u \trunc_{\bc}^\sigma$ for all <span style="white-space: nowrap">times $u$.</span> <span style="white-space: nowrap">Let $r \leq t$</span> be the last time at which <span style="white-space: nowrap">$\localfin_i^t$ changed,</span> or the <span style="white-space: nowrap">genesis time $0$</span> if it has never changed. <span style="white-space: nowrap">Then for $r > 0$</span> we have <span style="white-space: nowrap">$\localfin_i^t = \localfin_i^r = \candidate(\ch_i^r) \preceq \ch_i^r \trunc_{\bc}^\sigma$,</span> and <span style="white-space: nowrap">for $r = 0$</span> we have <span style="white-space: nowrap">$\localfin_i^t = \localfin_i^r = \Origin_{\bc} \preceq \ch_i^r \trunc_{\bc}^\sigma$</span> <span style="white-space: nowrap">(because $\ch_i^0 = \Origin_{\bc}$,</span> and <span style="white-space: nowrap">truncating $\Origin_{\bc}$</span> always <span style="white-space: nowrap">yields $\Origin_{\bc}$).</span>
+Proof: The statement is that $\localfin_i^t$ is locally confirmed by <span style="white-space: nowrap">node $i$</span> at <span style="white-space: nowrap">time $t$.</span> That holds at <span style="white-space: nowrap">time $0$,</span> because <span style="white-space: nowrap">$\localfin_i^0 = \ch_i^0 = \Origin_{\bc}$,</span> and truncating $\Origin_{\bc}$ <span style="white-space: nowrap">yields $\Origin_{\bc}$.</span> Advancing from a locally confirmed block gives either that block, or a member of a set of locally confirmed blocks.
 ```
 
-```admonish info collapsible=true title="Why does fin<sub>i</sub> need to be maintained using local state?"
-When a node’s view of the bc‑best‑chain reorgs to a different fork (even if the reorg is shorter than $\sigma$ blocks), it may be the case that $\candidate(\ch_i^t)$ rolls back. If [**Final Agreement**](#final-agreement) of $\Pi_{\bft}$ holds up to time $t$, the new snapshot should in that case be an ancestor of the old one. If all is well then this snapshot will subsequently roll forward along the same path. However, we do not want applications using the node to see the temporary rollback.
+<span id="local-fin-floor"></span>
+```admonish success "Lemma: Local fin‑floor"
+In any execution of Crosslink 2, for any <span style="white-space: nowrap">node $i$</span> that is honest at <span style="white-space: nowrap">time $t$,</span> if no two blocks in $\mathcal{E}_i^{t,t}$ conflict, then every bc‑block that is a prefix of both $\snapshotlf{\ch_i^t}$ and $\ch_i^t \trunc_{\bc}^\sigma$ is a prefix <span style="white-space: nowrap">of $\localfin_i^t$.</span>
+
+Proof: Such a block is locally confirmed at <span style="white-space: nowrap">time $t$,</span> and $\ch_i^t\dot\contextbft$ is a bft‑valid‑block in the node’s view. So the block is <span style="white-space: nowrap">in $\mathcal{E}_i^{t,t}$.</span> Since no two blocks in that set conflict, step 3 of the update gives the last block of the set, and every block in the set is a prefix of it.
+```
+
+```admonish info collapsible=true title="Why not take the last final bft‑block from the context of the bc‑best‑chain?"
+A simpler update would take the last final bft‑block only from the context of the node’s bc‑best‑chain. That can stall for good. Suppose that a bft‑block $F$ is final, with <span style="white-space: nowrap">snapshot $S$,</span> and that the bc‑chain that contains $S$ is then overtaken by a <span style="white-space: nowrap">chain $M$</span> that does not. By the [**Linearity rule**](#linearity-rule), $F$ and every bft‑block after it has a snapshot that descends <span style="white-space: nowrap">from $S$.</span> So by the [**Last Final Snapshot rule**](#last-final-snapshot-rule), no bc‑block on $M$ can have a context in which $F$ is final. A node that follows $M$ would never <span style="white-space: nowrap">finalize $S$,</span> and if $\Pi_{\bft}$ is safe, then there is nothing else that it could finalize.
+
+With the update above, a node that had locally confirmed $S$ finalizes it as soon as it sees that $F$ is final. The [**Finalized prefix criterion**](#finalized-prefix-criterion) then returns that node to a chain that <span style="white-space: nowrap">contains $S$.</span>
 ```
 
 <span id="assured-finality"></span>
@@ -509,14 +528,8 @@ An execution of Crosslink 2 has **Assured Finality** iff <span style="white-sp
 
 Note that if an execution of Crosslink 2 has **Assured Finality**, then all nodes that are honest for that execution have [**Local finalization linearity**](#local-finalization-linearity). That is because the restriction of **Assured Finality** to the <span style="white-space: nowrap">case $i = j$</span> is equivalent to **Local finalization linearity** <span style="white-space: nowrap">for node $i$</span> up to any time at which <span style="white-space: nowrap">node $i$ is honest.</span>
 
-```admonish info collapsible=true title="Why do we need to use candidate(H) rather than snapshot(LF(H))?"
-This ensures that the candidate is at least <span style="white-space: nowrap">$\sigma$‑confirmed.</span>
-
-In practice $\candidate(H)$ will rarely differ from $\snapshotlf{H}$, but using the former patches over a potential gap in the safety proof. The [**Last Final Snapshot rule**](#last-final-snapshot-rule) specified later will guarantee that <span style="white-space: nowrap">$\snapshotlf{H} \preceq_{\bc} H$,</span> and this ensures that <span style="white-space: nowrap">$\snapshotlf{H} \agrees_{\bc} H \trunc_{\bc}^\sigma$.</span> However, the depth of $\snapshotlf{H}$ relative to $H$ is not guaranteed to be $\geq \sigma$. For the proof we will need <span style="white-space: nowrap">$\candidate(H) \preceq_{\bc} H \trunc_{\bc}^\sigma$,</span> so that we can use the [**Local fin‑depth lemma**](#local-fin-depth) together with [**Prefix Agreement**](#prefix-agreement) of $\Pi_{\bc}$ at confirmation depth $\sigma$ to prove [**Assured Finality**](#assured-finality).
-
-An alternative would be to change the [**Last Final Snapshot rule**](#last-final-snapshot-rule) to directly require <span style="white-space: nowrap">$\snapshotlf{H} \preceq_{\bc} H \trunc_{\bc}^\sigma$.</span>
-
-$\TODO$ Choose between these options based on what works well for the security proofs and finalization latency.
+```admonish info collapsible=true title="Why must a block be locally confirmed before it is finalized?"
+So that finalization is safe even if $\Pi_{\bft}$ is subverted. A final bft‑block only shows that its snapshot had <span style="white-space: nowrap">$\sigma + \margin$ blocks</span> after it in *some* bc‑valid‑chain, which an adversary could have produced in private. Local confirmation gives the [**Local fin‑depth lemma**](#local-fin-depth), and that is what allows [**Assured Finality**](#assured-finality) to be proven from [**Prefix Agreement**](#prefix-agreement) of $\Pi_{\bc}$ alone.
 ```
 
 ### Locally bounded‑available chain
@@ -573,7 +586,7 @@ A bft‑proposal (resp. non‑genesis bft‑block) $B$ is bft‑proposal‑valid
 
 * <span id="inherited-origbft-rules"></span>**Inherited origbft rules:** The corresponding origbft‑proposal‑validity (resp. origbft‑block‑validity) rules hold for $B$.
 * <span id="linearity-rule"></span>**Linearity rule:** $\snapshot(B \trunc_{\bft}^1) \preceq_{\bc} \snapshot(B)$.
-* <span id="tail-confirmation-rule"></span>**Tail Confirmation rule:** $B\dot\headersbc$ form the $\sigma$‑block tail of a bc‑valid‑chain.
+* <span id="tail-confirmation-rule"></span>**Tail Confirmation rule:** $B\dot\headersbc$ form the <span style="white-space: nowrap">$(\sigma + \margin)$‑block</span> tail of a bc‑valid‑chain.
 
 <span id="parent-rule"></span>
 The “corresponding validity rules” are assumed to include the **Parent rule** that $B$’s parent is bft‑valid.
@@ -593,7 +606,7 @@ This allows the informal safety argument for Crosslink 2 to be rather intuitive
 
 Informally, if $\Pi_{\bft}$ has [**Final Agreement**](#final-agreement), then all nodes see only one consistent [bft‑linear](#notation) chain (restricting to bft‑blocks that are final in the context of some bft‑block [in honest view](#in-honest-view)). Within such a bft‑chain, the [**Linearity rule**](#linearity-rule) ensures *by construction* that the sequence of referenced bc‑chain snapshots is [bc‑linear](#notation). This implies [**Assured Finality**](#assured-finality), without needing to assume any safety property of $\Pi_{\bc}$.
 
-We will *also* be able to prove safety of the finalized snapshots based only on safety of $\Pi_{\bc}$ (for a confirmation depth of $\sigma$), without needing to assume any safety property of $\Pi_{\bft}$. Informally, that is because each node sees each candidate final snapshot at a given time as a $\sigma$-confirmed prefix of its bc‑best‑chain at that time (this can be proven based on the [**Last Final Snapshot rule**](#Πbc-changes-from-Πorigbc) and the fact that a snapshot includes $\sigma$ subsequent headers), and [**Prefix Agreement**](#prefix-agreement) implies that honest nodes agree on this prefix. We will leave a more detailed argument until after we have presented the <span style="white-space: nowrap">[$\Pi_{\bc}$ changes from $\Pi_{\origbc}$](#Πbc-changes-from-Πorigbc).</span>
+We will *also* be able to prove safety of the finalized snapshots based only on safety of $\Pi_{\bc}$ (for a confirmation depth of $\sigma$), without needing to assume any safety property of $\Pi_{\bft}$. Informally, that is because a node only finalizes a block that has been a $\sigma$-confirmed prefix of its own bc‑best‑chain, and [**Prefix Agreement**](#prefix-agreement) implies that honest nodes agree on such prefixes. We will leave a more detailed argument until after we have presented the <span style="white-space: nowrap">[$\Pi_{\bc}$ changes from $\Pi_{\origbc}$](#Πbc-changes-from-Πorigbc).</span>
 
 The [**Linearity rule**](#linearity-rule) replaces the “Increasing Score rule” used in Crosslink 1. The Increasing Score rule required that each snapshot in a bft‑valid‑chain either be the same snapshot, or a higher-scoring snapshot to that of its parent block. Since scores strictly increase within a bc‑valid‑chain, the [**Linearity rule**](#linearity-rule) *implies* the Increasing Score rule. It retains the same or stronger positive effects:
 
@@ -626,12 +639,12 @@ The finality rule for bft‑blocks in a given context is unchanged from origbft�
 
 #### Π<sub>bft</sub> honest proposal {#Πbft-honest-proposal}
 
-An honest proposer of a bft‑proposal $P$ chooses $P\dot\headersbc$ as the $\sigma$‑block tail of its bc‑best‑chain, provided that it is consistent with the [**Linearity rule**](#linearity-rule). If it would not be consistent with that rule, it sets $P\dot\headersbc$ to the same $\headersbc$ field as $P$’s parent bft‑block. It does not make proposals until its bc‑best‑chain is at least $\sigma + 1$ blocks long.
+An honest proposer of a bft‑proposal $P$ chooses the most recent snapshot that it could itself vote for. That is, $\snapshot(P)$ is the last bc‑block for which the [**Confirmed best‑chain criterion**](#confirmed-best-chain-criterion) and the [**Uncontested snapshot criterion**](#uncontested-snapshot-criterion) hold in the proposer’s own view. It sets $P\dot\headersbc$ to the <span style="white-space: nowrap">$\sigma + \margin$ bc‑headers</span> that follow that block in its bc‑best‑chain, provided that it is consistent with the [**Linearity rule**](#linearity-rule). If it would not be consistent with that rule, it sets $P\dot\headersbc$ to the same $\headersbc$ field as $P$’s parent bft‑block. It does not make proposals until its bc‑best‑chain is at least $\sigma + \margin + 1$ blocks long.
 
-```admonish info collapsible=true title="Why σ + 1?"
-If the length were less than $\sigma + 1$ blocks, it would be impossible to construct the $\headersbc$ field of the proposal.
+```admonish info collapsible=true title="Why σ + margin + 1?"
+If the length were less than $\sigma + \margin + 1$ blocks, it would be impossible to construct the $\headersbc$ field of the proposal.
 
-Note that when the length of the proposer’s bc‑best‑chain is exactly $\sigma + 1$ blocks, the snapshot must be of $\Origin_{\bc}.$ But this does not violate the [**Linearity rule**](#linearity-rule), because $\Origin_{\bc}$ matches the previous snapshot by $\Origin_{\bft}$.
+Note that when the length of the proposer’s bc‑best‑chain is exactly $\sigma + \margin + 1$ blocks, the snapshot must be of $\Origin_{\bc}.$ But this does not violate the [**Linearity rule**](#linearity-rule), because $\Origin_{\bc}$ matches the previous snapshot by $\Origin_{\bft}$.
 ```
 
 ```admonish info collapsible=true title="How is it possible that the [**Linearity rule**](#linearity-rule) would not be satisfied by choosing headers from an honest proposer’s bc‑best‑chain?"
@@ -653,15 +666,53 @@ In general the entire referenced bft‑chain needs to be validated, not just the
 In summary, the order of validation is important to avoid denial‑of‑service — but it already is in Bitcoin and Zcash.
 ```
 
-After updating its view, the validator will vote for a proposal $P$ *only if*:
+After updating its view, the <span style="white-space: nowrap">validator $v$</span> will vote for a proposal $P$ at <span style="white-space: nowrap">time $t$</span> *only if*:
 
-* <span id="valid-proposal-criterion"></span>**Valid proposal criterion:** it is bft‑proposal‑valid, and
-* <span id="confirmed-best-chain-criterion"></span>**Confirmed best‑chain criterion:** $\snapshot(P)$ is part of the validator’s bc‑best‑chain at a bc‑confirmation‑depth of at least $\sigma$.
+* <span id="valid-proposal-criterion"></span>**Valid proposal criterion:** $P$ is bft‑proposal‑valid.
+* <span id="confirmed-best-chain-criterion"></span>**Confirmed best‑chain criterion:** $\snapshot(P)$ is part of the validator’s bc‑best‑chain at a bc‑confirmation‑depth of at least <span style="white-space: nowrap">$\sigma + \margin$,</span> and it also was at <span style="white-space: nowrap">time $t - \wait$.</span> That is, <span style="white-space: nowrap">$\snapshot(P) \preceq_{\bc} \ch_v^{t-\wait} \trunc_{\bc}^{\sigma+\margin}$</span> and <span style="white-space: nowrap">$\snapshot(P) \preceq_{\bc} \ch_v^{t} \trunc_{\bc}^{\sigma+\margin}$.</span>
+* <span id="uncontested-snapshot-criterion"></span>**Uncontested snapshot criterion:** $\snapshot(P)$ is not contested in the validator’s view at <span style="white-space: nowrap">time $t$,</span> as defined below.
+
+<span id="repeat-exemption"></span>**Repeat exemption:** The last two criteria do not apply to a proposal whose $\headersbc$ field is the same as that of its parent bft‑block.
+
+Here $t - \wait$ means the time that is earlier than $t$ by the <span style="white-space: nowrap">duration $\wait$,</span> or <span style="white-space: nowrap">time $0$</span> if there is no such time.
+
+<span id="contested"></span>
+```admonish success "Definition: Contested"
+A bc‑block $S$ is **contested** in the view of <span style="white-space: nowrap">node $v$</span> at <span style="white-space: nowrap">time $t$</span> iff there is a bc‑valid‑chain $X$ in that view such that:
+* <span style="white-space: nowrap">$\localfin_v^t \preceq_{\bc} X$</span> and <span style="white-space: nowrap">$S \not\preceq_{\bc} X$;</span> and
+* either <span style="white-space: nowrap">$\score(X) \geq \score(\ch_v^{t-\wait})$,</span> or <span style="white-space: nowrap">$\height(\ch_v^t) - \height(X) \leq 2\,\margin$.</span>
+```
+
+Whenever its bc‑best‑chain changes, an honest validator relays the new chain to other nodes without delay.
+
+```admonish info collapsible=true title="Why are proposals and votes at a greater depth than local confirmation?"
+A node only finalizes a block that it has locally confirmed, at <span style="white-space: nowrap">depth $\sigma$.</span> Suppose that validators voted for snapshots that were only at <span style="white-space: nowrap">depth $\sigma$</span> in their own bc‑best‑chains. A node that was one block behind a validator would not yet have confirmed such a snapshot when it became final. If the chain containing the snapshot were then overtaken, that node might never confirm it, and so would never finalize it.
+
+With the margin, suppose that an honest <span style="white-space: nowrap">validator $v$</span> votes for $P$ at <span style="white-space: nowrap">time $t$,</span> so that <span style="white-space: nowrap">$\snapshot(P) \preceq_{\bc} \ch_v^t \trunc_{\bc}^{\sigma+\margin}$.</span> Then any node whose bc‑best‑chain at some time descends from <span style="white-space: nowrap">$\ch_v^t \trunc_{\bc}^{\margin}$</span> has locally confirmed <span style="white-space: nowrap">$\snapshot(P)$.</span> That is because truncating such a chain by <span style="white-space: nowrap">$\sigma$ blocks</span> gives a chain that descends from <span style="white-space: nowrap">$\ch_v^t \trunc_{\bc}^{\sigma+\margin}$.</span> So it is enough for the node to have seen all but the last <span style="white-space: nowrap">$\margin$ blocks</span> of the validator’s bc‑best‑chain. This does not depend on any assumption about timing.
+```
+
+```admonish info collapsible=true title="Why do validators wait, and why do they not vote for a contested snapshot?"
+The confirmation margin protects nodes that were following the same chain as the validators. It does not help if an adversary shows the validators a chain that other nodes have not seen. Suppose that an adversary produces a bc‑chain in private and reveals it only to validators, who find a snapshot on it confirmed and vote for it. If the chain that everyone else is following then overtakes the revealed chain, the snapshot is final, but most nodes have never confirmed it, and so will not finalize it.
+
+So a validator makes its bc‑best‑chain known, and then waits. The wait should be long enough for other nodes to receive that chain, and for the chains that they follow to reach the validator in return. If some node still follows a chain without the snapshot, or if such a chain is close behind, then the validator finds the snapshot contested and does not vote for it.
+
+Each validator applies these criteria for itself. It cannot rely on the proposer to have waited, because the proposer may be controlled by the adversary.
+
+A chain that does not descend from the validator’s locally finalized chain is not considered. No node that has finalized the same blocks can follow such a chain, and counting it would stop finalization on both sides of a split that has already happened.
+```
+
+```admonish info collapsible=true title="Why is a proposal that repeats its parent’s snapshot exempt?"
+An honest proposer repeats its parent’s snapshot when it cannot propose a later one. If validators applied the criteria above to such proposals, $\Pi_{\bft}$ could stop making progress for good. Suppose that a bft‑block with <span style="white-space: nowrap">snapshot $S$</span> has been notarized but is not yet final, and that the bc‑chain containing $S$ is then overtaken. Because of the [**Linearity rule**](#linearity-rule), a proposer that follows the new chain can only <span style="white-space: nowrap">repeat $S$.</span> A validator that follows the new chain does not have $S$ in its bc‑best‑chain at all. So without the exemption no proposal could gather votes, and nothing more would become final.
+
+A repeated snapshot commits validators to nothing new, because it was voted for under the criteria above when the parent was notarized. With the exemption, a proposal that can always be made can always be voted for, so these criteria cannot stop $\Pi_{\bft}$ from notarizing and finalizing blocks. The notarized block then becomes final, and the nodes that had confirmed $S$ return to its chain, as described under [Locally finalized chain](#locally-finalized-chain).
+
+An alternative would be to relax the **Confirmed best‑chain criterion**, so that a validator could vote for any snapshot that it had ever seen confirmed. That would go too far: after a deep rollback, a single adversarial proposer could have later blocks of the abandoned chain finalized.
+```
 
 ```admonish info collapsible=true title="Blocks in a bc‑best‑chain are by definition bc‑block‑valid. If we’re checking the **Confirmed best‑chain criterion**, why do we need to have separately checked that the blocks referenced by the headers are bc‑block‑valid?"
-The **Confirmed best‑chain criterion** is quite subtle. It ensures that $\snapshot(P) = P\dot\headersbc[0] \trunc_{\bc}^1$ is bc‑block‑valid and has $\sigma$ bc‑block‑valid blocks after it in the validator’s bc‑best‑chain. However, it need not be the case that $P\dot\headersbc[\sigma-1]$ is part of the validator’s bc‑best‑chain after it updates its view. That is, the chain could fork after $\snapshot(P)$.
+The **Confirmed best‑chain criterion** is quite subtle. It ensures that $\snapshot(P) = P\dot\headersbc[0] \trunc_{\bc}^1$ is bc‑block‑valid and has $\sigma + \margin$ bc‑block‑valid blocks after it in the validator’s bc‑best‑chain. However, it need not be the case that $P\dot\headersbc[\sigma+\margin-1]$ is part of the validator’s bc‑best‑chain after it updates its view. That is, the chain could fork after $\snapshot(P)$.
 
-The bft‑proposal‑validity rule must be objective; it can’t depend on what the validator’s bc‑best‑chain is. The validator’s bc‑best‑chain *may* have been updated to $P\dot\headersbc[\sigma-1]$ (if it has the highest score), but it also may not.
+The bft‑proposal‑validity rule must be objective; it can’t depend on what the validator’s bc‑best‑chain is. The validator’s bc‑best‑chain *may* have been updated to $P\dot\headersbc[\sigma+\margin-1]$ (if it has the highest score), but it also may not.
 
 However, if the validator’s bc‑best‑chain *was* updated, that makes it more likely that it will be able to vote for the proposal.
 
@@ -695,7 +746,7 @@ A bc‑block $H$ is bc‑block‑valid iff all of the following hold:
 $$ Then either $\finalitydepth(H) \leq L$ or <span style="white-space: nowrap">$\isstalledblock(H)$.</span>
 
 ```admonish info collapsible=true title="Explain the definition of finality‑depth."
-The finality depth must be objectively defined, since it is used in a consensus rule. Therefore it should measure the height of $H$ relative to $\snapshotlf{H}$, which is an objectively defined function of $H$, rather than relative to $\localfin_i^t$. (These will only differ for $H = \ch_i^t$ when node $i$ has just reorged, and only then in corner cases.)
+The finality depth must be objectively defined, since it is used in a consensus rule. Therefore it should measure the height of $H$ relative to $\snapshotlf{H}$, which is an objectively defined function of $H$, rather than relative to $\localfin_i^t$. (For $H = \ch_i^t$ these can differ: $\localfin_i^t$ also depends on which blocks the node has locally confirmed, and on final bft‑blocks that are in its view but not yet reflected in the context <span style="white-space: nowrap">of $H$.)</span>
 
 Note that the [**Last Final Snapshot rule**](#last-final-snapshot-rule) ensures that it is meaningful to simply use the difference in heights, since $\snapshotlf{H} \preceq_{\bc} H$.
 ```
@@ -704,22 +755,57 @@ Note that the [**Last Final Snapshot rule**](#last-final-snapshot-rule) ensur
 
 The consensus rule changes above are all non-contextual. Modulo these changes, contextual validity <span style="white-space: nowrap">in $\Pi_{\bc}$</span> is the same as <span style="white-space: nowrap">in $\Pi_{\origbc}$.</span>
 
+#### Π<sub>bc</sub> honest fork choice {#Πbc-honest-fork-choice}
+
+<span id="finalized-prefix-criterion"></span>**Finalized prefix criterion:** In step 2 of the [update](#fin-update) at <span style="white-space: nowrap">time $t$,</span> $\ch_i^t$ is one of the highest‑scoring bc‑valid‑chains $C$ in <span style="white-space: nowrap">node $i$’s view</span> such that <span style="white-space: nowrap">$N \preceq_{\bc} C$,</span> where $N$ is the block given by step 1. Ties are broken in the same way as <span style="white-space: nowrap">in $\Pi_{\origbc}$.</span>
+
+<span id="local-fin-prefix"></span>
+```admonish success "Lemma: Local fin‑prefix"
+In any execution of Crosslink 2, for any <span style="white-space: nowrap">node $i$</span> that is honest at <span style="white-space: nowrap">time $t$,</span> <span style="white-space: nowrap">$\localfin_i^t \preceq_{\bc} \ch_i^t$.</span>
+
+Proof: The <span style="white-space: nowrap">block $N$</span> of step 1 is locally confirmed, so an earlier bc‑best‑chain of <span style="white-space: nowrap">node $i$</span> descends from it. That chain is still in the node’s view, so a chain that satisfies the **Finalized prefix criterion** exists, and <span style="white-space: nowrap">$N \preceq_{\bc} \ch_i^t$.</span> If step 3 moves on <span style="white-space: nowrap">from $N$,</span> it is to a block that is not <span style="white-space: nowrap">in $\mathcal{E}_i^{s,t}$,</span> and so was first locally confirmed at <span style="white-space: nowrap">time $t$,</span> as a prefix <span style="white-space: nowrap">of $\ch_i^t \trunc_{\bc}^\sigma$.</span>
+```
+
+```admonish warning "Attention"
+An honest node must not use information from the BFT protocol to decide which bc‑valid‑chain to follow, other than through the specified consensus rules and the **Finalized prefix criterion**.
+
+The specified consensus rules that depend <span style="white-space: nowrap">on $\Pi_{\bft}$,</span> and the **Finalized prefix criterion**, have been carefully constructed to preserve safety of $\Pi_{\bc}$ relative <span style="white-space: nowrap">to $\Pi_{\origbc}$.</span> Imposing any additional constraints could potentially allow an adversary that is able to <span style="white-space: nowrap">subvert $\Pi_{\bft}$,</span> to influence the evolution of the bc‑best‑chain in ways that are not considered in the safety argument.
+```
+
+```admonish info collapsible=true title="What does the **Finalized prefix criterion** do?"
+The criterion only changes a node’s choice when some bc‑valid‑chain $M$ in its view does not descend <span style="white-space: nowrap">from $N$,</span> and scores at least as high as every chain in its view that does. Since $N$ is locally confirmed, there is an earlier <span style="white-space: nowrap">time $r$</span> such that <span style="white-space: nowrap">$N \preceq_{\bc} \ch_i^r \trunc_{\bc}^\sigma$,</span> and so <span style="white-space: nowrap">$\ch_i^r \trunc_{\bc}^\sigma \not\preceq_{\bc} M$.</span> That is, adopting $M$ would roll back the node’s bc‑best‑chain by more than <span style="white-space: nowrap">$\sigma$ blocks,</span> which would violate [**Prefix Consistency**](#prefix-consistency) at confirmation <span style="white-space: nowrap">depth $\sigma$.</span>
+
+Without the criterion, the node could adopt $M$, which conflicts with a block that it has finalized. It would then build on $M$ as a bc‑block‑producer, propose the tail of it as a bft‑proposer, and count confirmations in it as a bft‑validator.
+```
+
+```admonish info collapsible=true title="Is it safe for the choice of bc‑best‑chain to depend on Π<sub>bft</sub>?"
+The criterion makes a node’s bc‑best‑chain depend <span style="white-space: nowrap">on $\Pi_{\bft}$,</span> <span style="white-space: nowrap">through $\localfin_i$.</span> That needs care, because an adversary that has subverted $\Pi_{\bft}$ must not gain control over which bc‑chain honest nodes follow.
+
+[Questions about Crosslink](./questions.md) considers a broader criterion, under which a node’s bc‑best‑chain would have to extend the snapshot of the last final bft‑block in its view. With that criterion, an adversary that has subverted $\Pi_{\bft}$ could mine <span style="white-space: nowrap">$\sigma + \margin + 1$ blocks</span> in private, at any pace, and then finalize a bft‑block whose snapshot is the first of them. Every honest node that saw that bft‑block would abandon the chain that it was following.
+
+The **Finalized prefix criterion** is narrower. The <span style="white-space: nowrap">block $N$</span> that it holds a node to is one that the node has locally confirmed, in a bc‑best‑chain that it chose earlier. So however $\Pi_{\bft}$ behaves, the criterion only holds a node to blocks that the node had itself seen confirmed <span style="white-space: nowrap">in $\Pi_{\bc}$.</span>
+```
+
 #### Π<sub>bc</sub> honest block production {#Πbc-honest-block-production}
 
 An honest producer of a <span style="white-space: nowrap">bc‑block $H$</span> must follow the consensus rules under [$\Pi_{\bc}$ block validity](#Πbc-block-validity) above. In particular, it must produce a stalled block if required to do so by the [**Finality depth rule**](#finality-depth-rule).
 
-To <span style="white-space: nowrap">choose $H\dot\contextbft$,</span> the producer considers a subset of the tips of bft‑valid‑chains in its view: $$
-\{ T : T \text{ is bft‑block‑valid and } \LF(H \trunc_{\bc}^1) \preceq_{\bft} \bftlastfinal(T) \}
+The producer builds on its bc‑best‑chain.
+
+To <span style="white-space: nowrap">choose $H\dot\contextbft$,</span> the producer considers the following set of bft‑blocks in its view, each of which is the tip of a bft‑valid‑chain: $$
+\left\{ T : \begin{array}{l}
+  T \text{ is bft‑block‑valid, and} \\
+  \LF(H \trunc_{\bc}^1) \preceq_{\bft} \bftlastfinal(T) \text{, and} \\
+  \snapshot(\bftlastfinal(T)) \preceq_{\bc} H \trunc_{\bc}^1
+\end{array} \right\}
 $$ It chooses one of the longest of these chains, $C$, breaking ties by maximizing <span style="white-space: nowrap">$\score(\snapshot(\bftlastfinal(C)))$,</span> and if there is still a tie then by taking $C$ with the smallest hash.
+
+The set is never empty, because it <span style="white-space: nowrap">includes $H \trunc_{\bc}^1\dot\contextbft$.</span>
 
 The honest block producer then sets <span style="white-space: nowrap">$H\dot\contextbft$ to $C$.</span>
 
-```admonish warning "Attention"
-An honest bc‑block‑producer must not use information from the BFT protocol, other than the specified consensus rules, to decide which bc‑valid‑chain to follow. The specified consensus rules that depend on $\Pi_{\bft}$ have been carefully constructed to preserve safety of $\Pi_{\bc}$ relative <span style="white-space: nowrap">to $\Pi_{\origbc}$.</span> Imposing any additional constraints could potentially allow an adversary that is able to <span style="white-space: nowrap">subvert $\Pi_{\bft}$,</span> to influence the evolution of the bc‑best‑chain in ways that are not considered in the safety argument.
-```
-
-```admonish info collapsible=true title="Why not choose *T*  such that *H* ⌈<sup>1</sup><sub>bc</sub> . context_bft  ⪯<sub>bft</sub>  bft‑last‑final(*T* )?"
-The effect of this would be to tend to more often follow the last bft‑block seen by the producer of the parent bc‑block, if there is a choice. It is not always possible to do so, though: the resulting set of candidates <span style="white-space: nowrap">for $C$</span> might be empty.
+```admonish info collapsible=true title="Why not require *H* ⌈<sup>1</sup><sub>bc</sub> . context_bft  ⪯<sub>bft</sub>  bft‑last‑final(*T* ), in place of the second condition?"
+The effect of this would be to tend to more often follow the last bft‑block seen by the producer of the parent bc‑block, if there is a choice. It is not always possible to do so, though: the resulting set of candidates <span style="white-space: nowrap">for $C$</span> might be empty. The parent’s context is only a member if it is final in its own context. Also, nothing requires the snapshot of the parent’s context to be in <span style="white-space: nowrap">$H$’s chain.</span> If it is not, then by the [**Linearity rule**](#linearity-rule), no bft‑block in which that context is final can satisfy the third condition.
 
 Also, it is not clear that giving the parent bc‑block‑producer the chance to “guide” what bft‑block should be chosen next is beneficial, since that producer might be adversarial and the resulting incentives are difficult to reason about.
 ```
