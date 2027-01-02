@@ -26,7 +26,7 @@ git config --local core.hooksPath git-hooks
 
 ## Prerequisites
 
-Note: Nix users can rely on `flake.nix` which packages the final rendered HTML into `<prefix>/share/doc/tfl-book`. Users can install this via `nix profile install 'github:daira/tfl-book'`, or to build the local version `nix build`.
+Note: Nix users can rely on `flake.nix` which packages the final rendered HTML into `<prefix>/share/doc/tfl-book`. Users can install this via `nix profile install 'github:daira/tfl-book'`, or to build the local version `nix build`. `nix develop` gives a shell with `mdbook`, its plugins, and the other prerequisites, at the versions that `flake.lock` pins.
 
 ### Rust prerequisites
 
