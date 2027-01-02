@@ -15,8 +15,8 @@ jobs:
     - name: Rust Toolchain Version Diagnostics
       run: cargo --version --verbose && rustup --version
     - uses: ./.github/actions/mdbook-tools
-    - name: Test the admonition preprocessor
-      run: python3 -m doctest util/preprocessor-admonish.py
+    - name: Test the preprocessors
+      run: python3 -m doctest util/preprocessor-admonish.py util/preprocessor-mathml.py
     - run: mdbook build
     - name: Check the Themes' Contrast
       run: python3 util/check-contrast.py

@@ -22,9 +22,14 @@ renderer = ["html"]
 after = ["links", "admonish"]
 # Left-aligned displaymath
 fleqn = true
+# MathML beside the HTML, which is hidden from screen readers and so leaves them nothing to read.
+output = "htmlAndMathml"
 
 [output.html]
 default-theme = "light"
+# The prose's quotation marks are typographic all the same: mdbook-graphviz makes them so when it
+# writes out each chapter. Turning this off keeps the TeX source in a formula's MathML as written.
+smart-punctuation = false
 additional-css = ["./css/mdbook-admonish.css", "./css/custom.css"]
 
 [output.linkcheck2]
@@ -32,9 +37,14 @@ additional-css = ["./css/mdbook-admonish.css", "./css/custom.css"]
 [preprocessor.graphviz]
 command = "mdbook-graphviz"
 # mdbook-graphviz writes out every chapter's Markdown again, which changes the source of any math
-# that is still in it. So it runs once the math has been rendered.
-after = ["links", "katex"]
+# that is still in it. So it runs once the math has been rendered, and its MathML made inert.
+after = ["links", "katex", "mathml"]
 output-to-file = true
+
+# Keeps Markdown from reading the text inside the MathML that mdbook-katex writes.
+[preprocessor.mathml]
+command = "python3 util/preprocessor-mathml.py"
+after = ["katex"]
 
 # Renders the `admonish` blocks, in place of mdbook-admonish, which does not support mdBook 0.5.
 # The blocks are styled by css/mdbook-admonish.css.

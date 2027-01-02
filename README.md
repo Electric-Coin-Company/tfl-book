@@ -40,7 +40,7 @@ These are the versions that CI uses, which are set in `.github/actions/mdbook-to
 ### Other prerequisites
 
 - `graphviz` - on debian-like: `sudo apt install graphviz`
-- `python3`, to run `util/preprocessor-admonish.py`. That renders the book’s `admonish` blocks in place of `mdbook-admonish`, which does not support mdbook 0.5.
+- `python3`, to run the preprocessors in `util/`. `preprocessor-admonish.py` renders the book’s `admonish` blocks in place of `mdbook-admonish`, which does not support mdbook 0.5. `preprocessor-mathml.py` keeps Markdown from reading the text inside the MathML that `mdbook-katex` writes for screen readers.
 
 ## Rendering
 

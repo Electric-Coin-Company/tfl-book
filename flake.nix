@@ -22,7 +22,7 @@
           mdbook-graphviz
           mdbook-linkcheck2
           mdbook-katex
-          # For util/preprocessor-admonish.py, which renders the `admonish` blocks.
+          # For the preprocessors in util/.
           python3
         ];
 
