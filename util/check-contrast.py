@@ -5,8 +5,10 @@ For each of mdBook's five themes, the colours are the theme's variables as the b
 them (build/html/css/variables*.css) with the overrides of css/custom.css on top. Each pair
 below is a foreground on the background it is drawn over, and its contrast ratio is held to
 WCAG 2.2's level AA: 4.5 to 1 for text (success criterion 1.4.3), and 3 to 1 for the parts of
-controls that are not text (1.4.11). Run after the book is built; exits 1 and lists every pair
-that falls short. With `--list`, it prints every pair's ratio.
+controls that are not text (1.4.11). Where a rule of css/custom.css gives one theme's
+admonitions or their titles a ground of their own, text and links are held to 4.5 to 1 on that
+ground as well. Run after the book is built; exits 1 and lists every pair that falls short.
+With `--list`, it prints every pair's ratio.
 
 A translucent colour is laid over the background before it is measured. A `color-mix()` of two
 colours in sRGB is read. A value in a form that this cannot read fails the check, so that a
@@ -14,8 +16,8 @@ pair is not passed by being skipped.
 
 This is the check of the Post-Quantum Zcash book, with this book's paths:
 https://github.com/zcash/pqzcash/blob/b0076eab3a62c6526fb96ccb071a357467ea7845/scripts/check-contrast.py
-It has pairs for admonitions, and not that book's pair for a DRAFT badge, which this book does
-not have. That repository is licensed under MIT or Apache-2.0, and this copy is under this
+It has pairs for admonitions and checks their other grounds, and it has not that book's pair
+for a DRAFT badge, which this book does not have. That repository is licensed under MIT or Apache-2.0, and this copy is under this
 repository's MIT licence.
 """
 
@@ -55,12 +57,41 @@ PAIRS = (
 FALLBACK = {"--menu-title": "--icons"}
 
 
-def blocks(css):
-    """Each rule of a stylesheet as (its selectors, its custom properties)."""
+def selectors_of(prelude):
+    """A rule's selectors: the parts between the commas that are outside any parentheses."""
+    parts, depth, start = [], 0, 0
+    for at, c in enumerate(prelude):
+        depth += (c == "(") - (c == ")")
+        if c == "," and depth == 0:
+            parts.append(prelude[start:at].strip())
+            start = at + 1
+    return [*parts, prelude[start:].strip()]
+
+
+def rules(css):
+    """Each rule of a stylesheet as (its selectors, the text of its declarations)."""
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
     for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", css):
-        selectors = [s.strip() for s in m.group(1).split(",")]
-        yield selectors, dict(re.findall(r"(--[\w-]+)\s*:\s*([^;]+);", m.group(2)))
+        yield selectors_of(m.group(1)), m.group(2)
+
+
+def blocks(css):
+    """Each rule of a stylesheet as (its selectors, its custom properties)."""
+    for selectors, declarations in rules(css):
+        yield selectors, dict(re.findall(r"(--[\w-]+)\s*:\s*([^;]+);", declarations))
+
+
+def grounds(theme, css):
+    """The grounds that rules for this theme alone give admonitions and their titles.
+
+    Each is (the rule's first selector, the colour). A rule for an icon is left out: its
+    `background-color` is the colour of the icon itself, which is drawn through a mask.
+    """
+    for selectors, declarations in rules(css):
+        ground = re.search(r"(?<![\w-])background-color\s*:\s*([^;]+);", declarations)
+        own = all(s.startswith(f".{theme} ") and "admoni" in s for s in selectors)
+        if ground and own and not any("::before" in s for s in selectors):
+            yield selectors[0], ground.group(1)
 
 
 def variables(theme, sheets):
@@ -149,19 +180,25 @@ def main():
         )
     sheets = [built[0].read_text(), (ROOT / "css" / "custom.css").read_text()]
     short = []
+
+    def measure(theme, what, front, back, least):
+        if back is None or front is None:
+            short.append(f"{theme}: {what}: a colour could not be read")
+            return
+        got = ratio(over(front, back), back)
+        if "--list" in sys.argv:
+            print(f"{theme:6} {got:5.1f}  (needs {least})  {what}")
+        if got < least:
+            short.append(f"{theme}: {what} is {got:.1f} to 1, and needs {least}")
+
     for theme in THEMES:
         found = variables(theme, sheets)
         for what, fg, bg, least in PAIRS:
-            back = resolve(bg, found)
-            front = resolve(fg, found)
-            if back is None or front is None:
-                short.append(f"{theme}: {what}: a colour could not be read")
-                continue
-            got = ratio(over(front, back), back)
-            if "--list" in sys.argv:
-                print(f"{theme:6} {got:5.1f}  (needs {least})  {what}")
-            if got < least:
-                short.append(f"{theme}: {what} is {got:.1f} to 1, and needs {least}")
+            measure(theme, what, resolve(fg, found), resolve(bg, found), least)
+        for selector, value in grounds(theme, sheets[1]):
+            back = colour(value, found)
+            for what, fg in (("text", "--admonition-fg"), ("a link", "--links")):
+                measure(theme, f"{what} on the ground of `{selector}`", resolve(fg, found), back, TEXT)
     if short:
         sys.exit(
             "The book's themes fall short of WCAG's contrast:\n  " + "\n  ".join(short)
