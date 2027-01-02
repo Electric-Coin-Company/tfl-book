@@ -40,11 +40,11 @@ Pros:
 
 Con:
 * The score of the snapshot would not necessarily increase. As a result, it is technically possible that the new snapshot can be an ancestor of a previous snapshot. Whether this can actually happen depends on the value of $\sigma$ and the difficulty adjustment rule. This causes no particular harm other than adding a corner case in ledger sanitization, but is inelegant.
-  * This con is removed if we either use the **Combined Increasing Score rule** variant described below, *or* we also apply the “[Making bc‑rollbacks more difficult](#Making-bc-rollbacks-more-difficult)” change in the next section.
+  * This con is removed if we either use the **Combined Increasing Score rule** variant described below, *or* we also apply the “[Making bc‑rollbacks more difficult](#making-exploitation-of-bcrollbacks-more-difficult)” change in the next section.
 
 Apart from the above con, the original motivations for the **Increasing Snapshot Score rule** also apply to the **Increasing Tip Score rule**. In particular,
 * it still prevents potential attacks that rely on proposing a bc‑valid‑chain that forks from a much earlier block;
-* it still limits the extent of disruption an adversary can feasibly cause to $\LOG_{\bda}}$;
+* it still limits the extent of disruption an adversary can feasibly cause to $\LOG_{\bda}$;
 * it still always allows a proposal to be made, which may be needed to preserve liveness of $\Pi_{\bft}$ relative to $\Pi_{\origbft}$;
 * it still prevents potential validation cost DoS attacks due to switching between snapshots with the same score.
 
@@ -94,7 +94,7 @@ Since $\Origin_{\bft}\dot\bcisforked = \false$, the recursion will terminate.
 Note that there is an interaction between the **Increasing Snapshot Score rule** and this change: the **Increasing Snapshot Score rule** should arguably use $\mathsf{baseline\_snapshot}$ instead of $\snapshot$. The **Increasing Tip Score rule**, on the other hand, works fine as‑is, and so it makes sense to use both of these changes together. The combination of both changes also fixes the con discussed above for the **Increasing Tip Score rule**; it ensures that the score of the snapshot must increase.
 
 Pros:
-* If the winning chain is the chain that was first snapshotted, then there ends up being no disruption whatsoever <span style="white-space: nowrap">to $\LOG_{\bda}}$.</span>
+* If the winning chain is the chain that was first snapshotted, then there ends up being no disruption whatsoever <span style="white-space: nowrap">to $\LOG_{\bda}$.</span>
 * It becomes extremely difficult for an adversary with less than 50% hash power to get the finalized snapshot to switch between two competing chains more than once.
 
 Cons:
@@ -106,7 +106,7 @@ Cons:
 
 ### Using tip information to detect rollbacks and partitions
 
-In the case of a private mining attack, the adversary will typically conceal the existence of the overtaking chain until it can be used to cause a rollback <span style="white-space: nowrap">in $\LOG_{\bda}}$.</span> So the approach used in the previous section seems to be all we can do against such an attack.
+In the case of a private mining attack, the adversary will typically conceal the existence of the overtaking chain until it can be used to cause a rollback <span style="white-space: nowrap">in $\LOG_{\bda}$.</span> So the approach used in the previous section seems to be all we can do against such an attack.
 
 In the case of a partitioning attack, on the other hand, the adversary relies on honest nodes to do mining work on each side of the partition. This relies on the successful miners on each side knowing about their chain, but not the chain on the other side. Subtly, it does not rely on a perfect network partition. An adversary could, for example, attempt to create partitions *around* the most successful mining pools. Occasional leaks of information across a partition also do not necessarily foil the attack unless that information gets to a successful miner. Therefore, measures that constrain the adversary’s ability to make use of an *incomplete* partition can be useful.
 
@@ -156,7 +156,7 @@ Note that this rule is really quite constraining for a potential adversary, espe
 
 The Crosslink 1 design imposes a finalization latency of at least <span style="white-space: nowrap">$2\sigma + 1$ block times.</span> Intuitively, this is because in $$
 \fin(H) := [\snapshot(B) \text{ for } B \preceq_{\bft} \bftlastfinal(H \trunc_{\bc}^\sigma\dot\contextbft)],
-$$ $\snapshot(\bftlastfinal(H \trunc_{\bc}^\sigma\dot\contextbft))$ is at least <span style="white-space: nowrap">$\sigma+1$ blocks</span> back <span style="white-space: nowrap">from $H \trunc_{\bc}^\sigma$</span> (as argued in [Questions about Crosslink 1](./questions.md#Why-don%E2%80%99t-we-have-a-bc-block-validity-rule-snapshotfinal-bftH-%E2%AA%AFbc-H-)), and therefore <span style="white-space: nowrap">$2\sigma+1$ blocks</span> back <span style="white-space: nowrap">from $H$.</span> So the total finalization latency is <span style="white-space: nowrap">$\sigma$ block times + BFT overhead + $(\sigma + 1)$ block times + snapshot overhead.</span>
+$$ $\snapshot(\bftlastfinal(H \trunc_{\bc}^\sigma\dot\contextbft))$ is at least <span style="white-space: nowrap">$\sigma+1$ blocks</span> back <span style="white-space: nowrap">from $H \trunc_{\bc}^\sigma$</span> (as argued in [Questions about Crosslink 1](./questions.md#why-dont-we-have-a-bcblockvalidity-rule-snapshotlfh-bc-h-)), and therefore <span style="white-space: nowrap">$2\sigma+1$ blocks</span> back <span style="white-space: nowrap">from $H$.</span> So the total finalization latency is <span style="white-space: nowrap">$\sigma$ block times + BFT overhead + $(\sigma + 1)$ block times + snapshot overhead.</span>
 
 However, the snapshot headers contain information about the proposer’s bc‑best‑chain.
 
@@ -169,19 +169,19 @@ $$? After all, we know that $\lastcommonancestor(H \trunc_{\bc}^\sigma,\, \tip(\
 
 Oh, this won’t work. The problem is that we want safety of $\LOG_{\fin}$ not to depend on safety of $\Pi_{\bc}$. So we cannot assume (for this purpose) that nodes see the <span style="white-space: nowrap">same $H \trunc_{\bc}^\sigma$.</span>
 
-### Replacing $\LOG_{\bda}}$ with $\LOG_{\opt}}$
+### Replacing $\LOG_{\bda}$ with $\LOG_{\opt}$
 
-What if we instead take this to be the definition of $\LOG_{\opt}}$, replacing $\LOG_{\bda}}$ ("opt" meaning optimistic)?
+What if we instead take this to be the definition of $\LOG_{\opt}$, replacing $\LOG_{\bda}$ ("opt" meaning optimistic)?
 
-As stated, a malicious proposer can try to maximize the latency of $\LOG_{\opt}}$ (subject to the Increasing Score rule). For example, if there exists a fork of <span style="white-space: nowrap">length $\mu$,</span> the malicious proposer can force the latency of $\LOG_{\opt}}$ to be <span style="white-space: nowrap">$(\sigma + \mu + 1)$ block times + BFT overhead.</span> However, this can be improved by applying the idea to each bft‑block in turn after the one pointed to by the best confirmed bc‑block. Then a malicious proposer cannot do anything that it could not do anyway (keeping the finalization point at its current position).
+As stated, a malicious proposer can try to maximize the latency of $\LOG_{\opt}$ (subject to the Increasing Score rule). For example, if there exists a fork of <span style="white-space: nowrap">length $\mu$,</span> the malicious proposer can force the latency of $\LOG_{\opt}$ to be <span style="white-space: nowrap">$(\sigma + \mu + 1)$ block times + BFT overhead.</span> However, this can be improved by applying the idea to each bft‑block in turn after the one pointed to by the best confirmed bc‑block. Then a malicious proposer cannot do anything that it could not do anyway (keeping the finalization point at its current position).
 
 Pros:
 * This is always more conservative in terms of safety than the current design.
-* The latency of $\LOG_{\opt}}$ will typically be <span style="white-space: nowrap">$\sigma + 1$ bc‑block times,</span> rather than <span style="white-space: nowrap">$2\sigma + 1$ block times.</span>
+* The latency of $\LOG_{\opt}$ will typically be <span style="white-space: nowrap">$\sigma + 1$ bc‑block times,</span> rather than <span style="white-space: nowrap">$2\sigma + 1$ block times.</span>
 
 Cons:
-* $\LOG_{\opt}}$ is *not* dynamically available in any sense. It just has lower latency and different security characteristics.
-* Even under optimistic conditions, $\LOG_{\opt}}$ will lag slightly behind where it would be for the Crosslink 1 design, because $H \trunc_{\bc}^\sigma$ will necessarily be ahead of <span style="white-space: nowrap">$\tip(\LF(H \trunc_{\bc}^\sigma))$.</span>
+* $\LOG_{\opt}$ is *not* dynamically available in any sense. It just has lower latency and different security characteristics.
+* Even under optimistic conditions, $\LOG_{\opt}$ will lag slightly behind where it would be for the Crosslink 1 design, because $H \trunc_{\bc}^\sigma$ will necessarily be ahead of <span style="white-space: nowrap">$\tip(\LF(H \trunc_{\bc}^\sigma))$.</span>
 
 ### [Broken] Using snapshots from the last‑seen bft‑chain when it is consistent with the bc‑best‑chain
 
@@ -325,7 +325,7 @@ A potential simplification can be obtained by combining the following two ideas:
 
 Str4d’s suggestion can be written as:
 
-**Linearity rule:** $\snapshot(B \trunc_{\bft}^1) \preceq_{\bc} \snapshot(B)$.
+<span id="linearity-rule"></span>**Linearity rule:** $\snapshot(B \trunc_{\bft}^1) \preceq_{\bc} \snapshot(B)$.
 
 Notice that this implies the existing **Increasing Score rule** in Crosslink 1, because score necessarily increases within a bc‑valid‑chain. Therefore it would in practice be a replacement for the **Increasing Score rule**. It does not imply the **Increasing Tip Score rule** discussed [above](#changing-the-increasing-score-rule-to-require-the-score-of-the-tip-rather-than-the-score-of-the-snapshot-to-increase), and in fact it could make sense to enforce both the [**Linearity rule**](#linearity-rule) and the **Increasing Tip Score rule**.
 
@@ -343,7 +343,7 @@ Since we can only enforce that this holds for $H \trunc_{\bc}^\sigma$ by enforci
 
 **Last Final Snapshot rule:** $\snapshotlf{H} \preceq_{\bc} H$.
 
-This is exactly Nate’s suggestion discussed in [Questions about Crosslink](questions.html). In that document we argued against this rule, but that argument was made in the context of a protocol without the [**Linearity rule**](./construction.md##linearity-rule) (and originally, even without the **Increasing Score rule**).
+This is exactly Nate’s suggestion discussed in [Questions about Crosslink](questions.html). In that document we argued against this rule, but that argument was made in the context of a protocol without the [**Linearity rule**](./construction.md#linearity-rule) (and originally, even without the **Increasing Score rule**).
 
 Combining the [**Linearity rule**](./construction.md#linearity-rule) and [**Last Final Snapshot rule**](./construction.md#last-final-snapshot-rule), on the other hand, completely eliminates the need for sanitization. This could be a huge simplification — and potentially safer, since it would avoid breaking assumptions that may be made by existing Zcash node implementations and other consumers of the Zcash block chain.
 

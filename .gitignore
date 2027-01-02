@@ -4,3 +4,6 @@ result
 
 *.swp
 *.save
+
+# Python bytecode, written when the preprocessor or its tests are run
+__pycache__/

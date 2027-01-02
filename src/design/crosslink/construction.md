@@ -110,7 +110,7 @@ We modify $\Pi_{\origbft}$ <span style="white-space: nowrap">(resp. $\Pi_{\origb
 
 A Crosslink 2 node must participate in <span style="white-space: nowrap">both $\Pi_{\bft}$ and $\Pi_{\bc}$;</span> that is, it must maintain a view of the state of each protocol. Acting in more specific roles such as bft‑proposer, bft‑validator, or bc‑block‑producer is optional, but we assume that all such actors are Crosslink 2 nodes.
 
-### Model for BFT protocols (Π<sub>{origbft,bft}</sub>)
+### Model for BFT protocols (Π<sub>{origbft,bft}</sub>) {#model-for-bft-protocols-Πorigbftbft}
 
 <span style="white-space: nowrap">A $\star$bft‑node’s view</span> includes a set of <span style="white-space: nowrap">$\star$bft‑block chains</span> each rooted at a fixed genesis <span style="white-space: nowrap">$\star$bft‑block $\Origin_{\starbft}$.</span> There is a <span style="white-space: nowrap">$\star$bft‑block‑validity</span> rule (specified below), which depends only on the content of the block and its ancestors. A non‑genesis block can only be <span style="white-space: nowrap">$\star$bft‑block‑valid</span> if its parent is $\star$bft‑block‑valid. <span style="white-space: nowrap">A $\star$bft‑valid‑chain</span> is a chain of <span style="white-space: nowrap">$\star$bft‑block‑valid</span> blocks.
 
@@ -150,7 +150,7 @@ There may be multiple distinct ballots or distinct ballot messages attempting to
 ```admonish warning "Security caveat"
 The **one‑third bound on non‑honest voting** property considers all ballots cast in the entire execution. In particular, it is possible that a validator’s key is compromised and then used to cast its voting units for a proposal of an epoch long finished. If the number of voting units cast non-honestly for any epoch *ever* reaches one third of the total voting units for that epoch during an execution, then the **one‑third bound on non‑honest voting** property is violated for that execution.
 
-Therefore, validator keys of honest nodes must remain secret indefinitely. Whenever a key is rotated, the old key must be securely deleted. For further discussion and potential improvements, see [tfl-book issue #140](https://github.com/Electric-Coin-Company/tfl-book/issues/140).
+Therefore, validator keys of honest nodes must remain secret indefinitely. Whenever a key is rotated, the old key must be securely deleted. For further discussion and potential improvements, see [tfl-book issue #140](https://github.com/daira/tfl-book/issues/140).
 ```
 
 A <span style="white-space: nowrap">$\star$bft‑block</span> consists <span style="white-space: nowrap">of $(P, \proof_P)$</span> re‑signed by the same proposer using a strongly unforgeable signature scheme. It is <span style="white-space: nowrap">$\star$bft‑block‑valid</span> iff:
@@ -191,7 +191,7 @@ A particular BFT protocol might need adaptations to fit it into this model <span
 * origbft‑block‑validity should correspond to the strongest property of an origbft‑block that is objectively and feasibly verifiable from the content of the block and its ancestors at the time the block is added to an origbft‑chain. It should typically include all of the relevant checks from origbft‑proposal‑validity that apply to the created block (or equivalent checks). It must also include verification of the notarization proof and the proposer’s outer signature.
 * If a node observes an origbft‑valid block $C$, then it should be infeasible for an adversary to cause a rollback in that node’s view <span style="white-space: nowrap">past $\origbftlastfinal(C)$,</span> and the view of the chain <span style="white-space: nowrap">up to $\origbftlastfinal(C)$</span> should agree with that of all other honest nodes. This is formalized in the next section.
 
-#### Safety of $\Pi_{\starbft}$
+#### Safety of $\Pi_{\starbft}$ {#safety-of-Πbft}
 
 The intuition behind the following safety property is that:
 * For $\Pi_{\starbft}$ to be safe, it should never be the case that two honest nodes observe (at any time) <span style="white-space: nowrap">$\star$bft‑blocks $B$ and $B'$</span> respectively that they each consider final in some context, but <span style="white-space: nowrap">$B \agrees_{\starbft} B'$</span> does not hold.
@@ -242,7 +242,7 @@ For an origbft‑valid‑block $C$, $\origbftlastfinal(C)$ is the last origbft�
 Note that “When a block becomes final, all of its prefix must be final too.” is implicit in the model.
 ```
 
-### Model for best-chain protocols (Π<sub>{origbc,bc}</sub>)
+### Model for best-chain protocols (Π<sub>{origbc,bc}</sub>) {#model-for-best-chain-protocols-Πorigbcbc}
 
 A node’s view in $\Pi_{\starbc}$ includes a set of <span style="white-space: nowrap">$\star$bc‑block chains</span> each rooted at a fixed <span style="white-space: nowrap">genesis $\star$bc‑block $\Origin_{\starbc}$.</span> There is a <span style="white-space: nowrap">$\star$bc‑block‑validity rule</span> (often described as a collection of <span style="white-space: nowrap">“consensus rules”),</span> depending only on the content of the block and its ancestors. A non‑genesis block can only be <span style="white-space: nowrap">$\star$bc‑block‑valid</span> if its parent is <span style="white-space: nowrap">$\star$bc‑block‑valid.</span> <span style="white-space: nowrap">By “$\star$bc‑valid‑chain”</span> we mean a chain of <span style="white-space: nowrap">$\star$bc‑block‑valid blocks.</span>
 
@@ -280,7 +280,7 @@ Checking header validity before expending further resources on a purported block
 
 Typically, Bitcoin‑derived best chain protocols do not need much adaptation to fit into this model. The model still omits some details that would be important to implementing Crosslink 2, but distracting for this level of abstraction.
 
-#### Safety of $\Pi_{\starbc}$
+#### Safety of $\Pi_{\starbc}$ {#safety-of-Πbc}
 
 We make an assumption on executions of $\Pi_{\origbc}$ that we will call **Prefix Consistency** (introduced in [[PSS2016](https://eprint.iacr.org/2016/454.pdf), section 3.3] as just “consistency”):
 
@@ -395,7 +395,7 @@ Each node $i$ always uses the fixed confirmation <span style="white-space: nowra
 Each node $i$ chooses a potentially different <span style="white-space: nowrap">bc‑confirmation‑depth $\mu \in \mathbb{N}$ where $0 < \mu \leq \sigma$</span> to obtain its view of the bounded‑available ledger at <span style="white-space: nowrap">time $t$</span>, <span style="white-space: nowrap">$(\localba_\mu)_i^t \typecolon \bcvalidchain$.</span> (We make the restriction $\mu \leq \sigma$ because there is no reason to choose a <span style="white-space: nowrap">larger $\mu$.)</span>
 
 ```admonish warning "Security caveat"
-Choosing $\mu \lt \sigma$</span> is at the node’s own risk and may increase the risk of rollback attacks against $(\localba_\mu)_i^t$ (it does not <span style="white-space: nowrap">affect $\localfin_i^t$).</span> Using small values of $\mu$ is not recommended. The default should <span style="white-space: nowrap">be $\mu = \sigma$.</span>
+Choosing $\mu \lt \sigma$ is at the node’s own risk and may increase the risk of rollback attacks against $(\localba_\mu)_i^t$ (it does not <span style="white-space: nowrap">affect $\localfin_i^t$).</span> Using small values of $\mu$ is not recommended. The default should <span style="white-space: nowrap">be $\mu = \sigma$.</span>
 ```
 
 ### Stalled Mode
@@ -532,7 +532,7 @@ Like the locally finalized bc‑chain, this chain state should not be exposed t
 ```admonish success "Theorem: Ledger prefix property"
 For any node $i$ that is honest at <span style="white-space: nowrap">time $t$,</span> and any confirmation <span style="white-space: nowrap">depth $\mu$,</span> <span style="white-space: nowrap">$\localfin_i^t \preceq (\localba_\mu)_i^t$.</span>
 
-Proof: By construction of $(\localba_\mu)_i^t$.</span>
+Proof: By construction of $(\localba_\mu)_i^t$.
 ```
 
 <span id="local-ba-depth"></span>
@@ -542,7 +542,7 @@ In any execution of Crosslink 2, for any <span style="white-space: nowrap">conf
 Proof: Either $(\localba_\mu)_i^t = \localfin_i^t$, in which case the result follows by the [**Local fin‑depth lemma**](#local-fin-depth) since $\mu \leq \sigma$, or $(\localba_\mu)_i^t = \ch_i^t \trunc_{\bc}^\mu$ in which case it follows trivially with $r = t$.
 ```
 
-Our security goal for $\localba_\mu$ will be [**Agreement**](#agreement-on-a-view) on $\localba_{\mu}$</span> as already defined.
+Our security goal for $\localba_\mu$ will be [**Agreement**](#agreement-on-a-view) on $\localba_{\mu}$ as already defined.
 
 ```admonish info collapsible=true title="Why is the ‘otherwise’ case in the definition of (ba<sub>μ</sub>)<sub>i</sub><sup>t</sup> necessary?"
 Assume for this discussion that $\Pi_{\bc}$ uses PoW.
@@ -561,9 +561,9 @@ It is recommended that node implementations “bake in” a checkpointed <span 
 * $\snapshot(B_{\checkpoint}) \preceq_{\bc} \localfin_i^t$;  and
 * the timestamp of $\localfin_i^t$ is within some threshold of the current time.
 
-### Π<sub>bft</sub> changes from Π<sub>origbft</sub>
+### Π<sub>bft</sub> changes from Π<sub>origbft</sub> {#Πbft-changes-from-Πorigbft}
 
-#### Π<sub>bft</sub> proposal and block validity
+#### Π<sub>bft</sub> proposal and block validity {#Πbft-proposal-and-block-validity}
 
 <span id="genesis-bft-block-rule"></span>**Genesis bft‑block rule:** $\Origin_{\bft}$ is bft‑block‑valid.
 
@@ -618,11 +618,11 @@ We could alternatively have allowed to always make a “null” proposal, rather
 As a clarification, no BFT protocol that uses leader election can *require* a proposal in each epoch, because the leader might be dishonest. The above issue concerns liveness of the protocol when assumptions about the attacker’s share of bft‑validators or stake are met, so that it can be assumed that sufficiently long periods with enough honest leaders to make progress <span style="white-space: nowrap">(5 consecutive</span> epochs in the case of Streamlet), will occur with significant probability.
 ```
 
-#### Π<sub>bft</sub> block finality in context
+#### Π<sub>bft</sub> block finality in context {#Πbft-block-finality-in-context}
 
 The finality rule for bft‑blocks in a given context is unchanged from origbft‑finality. That is, $\bftlastfinal$ is defined in the same way as $\origbftlastfinal$ (modulo referring to bft‑block‑validity and $\Origin_{\bft}$).
 
-#### Π<sub>bft</sub> honest proposal
+#### Π<sub>bft</sub> honest proposal {#Πbft-honest-proposal}
 
 An honest proposer of a bft‑proposal $P$ chooses $P\dot\headersbc$ as the $\sigma$‑block tail of its bc‑best‑chain, provided that it is consistent with the [**Linearity rule**](#linearity-rule). If it would not be consistent with that rule, it sets $P\dot\headersbc$ to the same $\headersbc$ field as $P$’s parent bft‑block. It does not make proposals until its bc‑best‑chain is at least $\sigma + 1$ blocks long.
 
@@ -633,10 +633,10 @@ Note that when the length of the proposer’s bc‑best‑chain is exactly $\sig
 ```
 
 ```admonish info collapsible=true title="How is it possible that the [**Linearity rule**](#linearity-rule) would not be satisfied by choosing headers from an honest proposer’s bc‑best‑chain?"
-As in the answer to [Why is the ‘otherwise’ case in the definition of $(\localba_\mu)_i^t$ necessary?](#admonition-why-is-the-otherwise-case-in-the-definition-of-bai%CE%BCt-necessary) above, after a reorg on the bc‑chain, the $\sigma$-confirmed block on the new chain might not be a descendant of the $\sigma$-confirmed block on the old chain, which could break the [**Linearity rule**](#linearity-rule).
+As in the answer to [Why is the ‘otherwise’ case in the definition of $(\localba_\mu)_i^t$ necessary?](#admonition-why-is-the-otherwise-case-in-the-definition-of-ba%CE%BCit-necessary) above, after a reorg on the bc‑chain, the $\sigma$-confirmed block on the new chain might not be a descendant of the $\sigma$-confirmed block on the old chain, which could break the [**Linearity rule**](#linearity-rule).
 ```
 
-#### Π<sub>bft</sub> honest voting
+#### Π<sub>bft</sub> honest voting {#Πbft-honest-voting}
 
 An honest validator considering a proposal $P$, first updates its view of both subprotocols with the bc‑headers given in $P\dot\headersbc$, downloading bc‑blocks for these headers and checking their bc‑block‑validity.
 
@@ -677,9 +677,9 @@ If a Crosslink‑like protocol were to require an objectively confirmed snapshot
 That is, showing $P\dot\headersbc$ to all of the validators is advantageous to the proposer, because the proposer does not have to guess what blocks the validators might have already seen. It is also advantageous for the protocol goals in general, because it improves the trade‑off between finalization latency and security.
 ```
 
-### Π<sub>bc</sub> changes from Π<sub>origbc</sub>
+### Π<sub>bc</sub> changes from Π<sub>origbc</sub> {#Πbc-changes-from-Πorigbc}
 
-#### Π<sub>bc</sub> block validity
+#### Π<sub>bc</sub> block validity {#Πbc-block-validity}
 
 <span id="genesis-bc-block-rule"></span>**Genesis bc‑block rule:** For the genesis bc‑block we must have <span style="white-space: nowrap">$\Origin_{\bc}\dot\contextbft = \Origin_{\bft}$,</span> and therefore <span style="white-space: nowrap">$\bftlastfinal(\Origin_{\bc}\dot\contextbft) = \Origin_{\bft}$.</span>
 
@@ -698,11 +698,11 @@ The finality depth must be objectively defined, since it is used in a consensus 
 Note that the [**Last Final Snapshot rule**](#last-final-snapshot-rule) ensures that it is meaningful to simply use the difference in heights, since $\snapshotlf{H} \preceq_{\bc} H$.
 ```
 
-#### Π<sub>bc</sub> contextual validity
+#### Π<sub>bc</sub> contextual validity {#Πbc-contextual-validity}
 
 The consensus rule changes above are all non-contextual. Modulo these changes, contextual validity <span style="white-space: nowrap">in $\Pi_{\bc}$</span> is the same as <span style="white-space: nowrap">in $\Pi_{\origbc}$.</span>
 
-#### Π<sub>bc</sub> honest block production
+#### Π<sub>bc</sub> honest block production {#Πbc-honest-block-production}
 
 An honest producer of a <span style="white-space: nowrap">bc‑block $H$</span> must follow the consensus rules under [$\Pi_{\bc}$ block validity](#Πbc-block-validity) above. In particular, it must produce a stalled block if required to do so by the [**Finality depth rule**](#finality-depth-rule).
 

@@ -30,7 +30,7 @@ This list may be incomplete, and as the design matures the need for major new co
 
 ## Next Steps
 
-This design proposal is being developed by [Electric Coin Company](https://electriccoin.co/) and [Shielded Labs](https://x.com/shieldedlabs) as the first major milestone in our focus of deploying Proof-of-Stake to the Zcash protocol. Our rough near-term plan for this proposal is as follows:
+This design proposal is being developed by [Shielded Labs](https://shieldedlabs.net/) as the first major milestone in our focus of deploying Proof-of-Stake to the Zcash protocol. At the time of writing, our rough near-term plan for this proposal was as follows:
 
 1. Complete the [Crosslink](../terminology.md#definition-crosslink) description.
 2. Complete core security arguments for [Crosslink](../terminology.md#definition-crosslink).
@@ -39,7 +39,7 @@ This design proposal is being developed by [Electric Coin Company](https://elect
 5. Mature [`simtfl`](../terminology.md#definition-simtfl) to analyze all cases of interest.
 6. Follow the general Zcash process for proposal/review/refinement, including proposing one or more [ZIP](../terminology.md#definition-zip)s.
 7. Follow the general Zcash governance process for proposal review and refinement.
-8. If accepted, productionize the proposal in ECC products and collaborate with other implementors who implement the proposal.
+8. If accepted, productionize the proposal and collaborate with other implementors who implement the proposal.
 9. Celebrate when and if the proposal is activated on Mainnet. 🎉
 
 The fine-grained day-to-day goals and tasks for this project are present in [the Zcash Developers Hub](https://zcash.github.io/developers) in the [TFL-focused DAG](https://zcash.github.io/developers/zcash-tfl-dag).

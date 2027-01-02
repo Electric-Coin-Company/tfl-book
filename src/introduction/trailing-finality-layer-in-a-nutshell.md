@@ -2,7 +2,7 @@
 
 The hybrid PoW/PoS consensus protocol proposed in this book is similar to today’s Zcash NU5/NU6 consensus protocol with the addition of a *Trailing Finality Layer*:
 
-**TODO:** [Add network topology / software subcomponent diagram #124](https://github.com/Electric-Coin-Company/tfl-book/issues/124)
+**TODO:** [Add network topology / software subcomponent diagram #124](https://github.com/daira/tfl-book/issues/124)
 
 The Zcash Trailing Finality Layer refers to a new subprotocol of a new hybrid PoW/PoS protocol, which we refer to as *PoW+TFL*. This subprotocol introduces [assured finality](../terminology.md#definition-assured-finality) for the Zcash block chain, ensuring that *final* blocks (and the transactions within them) may never be rolled back.
 

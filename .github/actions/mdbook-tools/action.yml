@@ -1,0 +1,39 @@
+name: Install the mdBook tools
+description: >-
+  Installs Graphviz, and mdBook with the plugins that book.toml names, at the versions given here.
+
+inputs:
+  cache:
+    description: >-
+      Whether to keep the built tools from one run to the next. A workflow that publishes what
+      it builds sets this to 'false', so that it runs only what it has itself built.
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - name: Install Graphviz
+      shell: bash
+      run: sudo apt-get update && sudo apt-get install --no-install-recommends --yes graphviz
+
+    # The tools are built from their sources on crates.io, which takes several minutes. This
+    # file is part of the key, so that a change of version here builds them again.
+    - name: Restore the mdBook tools
+      id: tools
+      if: inputs.cache == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cargo/bin/mdbook*
+        key: mdbook-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.github/actions/mdbook-tools/action.yml') }}
+
+    # The plugins must come from the same mdBook generation as mdBook itself: a plugin for
+    # mdBook 0.4 cannot read what mdBook 0.5 sends it.
+    - name: Build the mdBook tools
+      if: steps.tools.outputs.cache-hit != 'true'
+      shell: bash
+      run: >-
+        cargo install --locked
+        mdbook@0.5.4
+        mdbook-graphviz@0.3.1
+        mdbook-katex@0.10.0
+        mdbook-linkcheck2@0.13.0

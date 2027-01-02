@@ -19,7 +19,7 @@ This is claimed by the paper to “resolve” the tension between finality and d
 In this document, we argue that this is unacceptable, and that it is preferable to sacrifice strict dynamic availability. The main idea behind Ebb‑and‑Flow protocols is a good one, and allowing the chain tip to run ahead of the finalization point does make sense and has practical advantages. However, we also argue that it should not be possible to include transactions that spend funds in blocks that are too far ahead of the finalization point.
 
 ```admonish info "Note"
-Naive ways of preventing an unbounded finalization gap, such as stopping the chain completely in the case of a finalization stall, turn out to run into serious security problems — at least when the best-chain protocol uses Proof‑of‑Work. We’ll discuss those in detail in the section on [tail‑thrashing attacks](#tail‑thrashing-attacks).
+Naive ways of preventing an unbounded finalization gap, such as stopping the chain completely in the case of a finalization stall, turn out to run into serious security problems — at least when the best-chain protocol uses Proof‑of‑Work. We’ll discuss those in detail in the section on [tail‑thrashing attacks](#tail-thrashing-attacks).
 
 Our proposed solution will be to require coinbase-only blocks during a long finalization stall. This solution has the advantage of not complicating the security analysis.
 ```
@@ -92,12 +92,12 @@ We will use the term “best‑chain protocol” instead. Note that this corresp
 
 ### How to block hazards
 
-We have not yet decided *how* to block hazards during a long finalization stall. We could do so directly, or by stopping block production in the more-available protocol. For reasons explained in the section on [tail‑thrashing attacks](#tail‑thrashing-attacks) below, it’s desirable *not* to stop block production. And so it’s consistent to have bounded availability together with another liveness property —which can be defined similarly to dynamic availability— that says the more-available protocol’s chain is still advancing. This is what we will aim for.
+We have not yet decided *how* to block hazards during a long finalization stall. We could do so directly, or by stopping block production in the more-available protocol. For reasons explained in the section on [tail‑thrashing attacks](#tail-thrashing-attacks) below, it’s desirable *not* to stop block production. And so it’s consistent to have bounded availability together with another liveness property —which can be defined similarly to dynamic availability— that says the more-available protocol’s chain is still advancing. This is what we will aim for.
 
 We will call this method of blocking hazards, without stopping block production, “going into Stalled Mode”.
 
 ```admonish info "Historical note"
-This concept of Stalled Mode is very similar to a [feature that was discussed early in the development of Zcash](https://github.com/zcash/zcash/issues/3311), but never fully designed or implemented. (After originally being called “Stalled Mode”, it was at some point renamed to “Emergency Mode”, but then the latter term was used for [something else](https://electriccoin.co/blog/update-addressing-zcash-wallet-performance-issues/).)
+This concept of Stalled Mode is very similar to a [feature that was discussed early in the development of Zcash](https://github.com/zcash/zcash/issues/3311), but never fully designed or implemented. (After originally being called “Stalled Mode”, it was at some point renamed to “Emergency Mode”, but then the latter term was used for [something else](https://web.archive.org/web/20260608112301/https://electriccoin.co/blog/update-addressing-zcash-wallet-performance-issues/).)
 ```
 
 For Zcash, we propose that the main restriction of Stalled Mode should be to require coinbase-only blocks. This achieves a similar effect, for our purposes, as actually stalling the more-available protocol’s chain. Since funds cannot be spent in coinbase-only blocks, the vast majority of attacks that we are worried about would not be exploitable in this state.
@@ -159,7 +159,7 @@ An example is a [balance violation flaw due to a 64-bit integer overflow](https:
 
 Of course, Bitcoin used and still uses a pure‑PoW consensus. But the applicability of the example does not depend on that: the flaw was independent of the consensus mechanism.
 
-Another example of a situation that prompted this kind of override was the [DAO recursion exploit](https://hackingdistributed.com/2016/06/18/analysis-of-the-dao-exploit/) on the Ethereum main chain [in June 2016](https://www.coindesk.com/learn/understanding-the-dao-attack/). The response to this was the forced balance adjustment hard fork on 20th July 2016 commonly known as the [DAO fork](https://ethereum.org/en/history/#dao-fork). Although this adjustment was not implemented as a rollback, and although Ethereum was using PoW at the time and did not make any formal finality guarantees, it did override transfers that would heuristically have been considered final at the fork height. Again, this flaw was independent of the consensus mechanism.
+Another example of a situation that prompted this kind of override was the [DAO recursion exploit](https://web.archive.org/web/20241205035914/https://hackingdistributed.com/2016/06/18/analysis-of-the-dao-exploit/) on the Ethereum main chain [in June 2016](https://www.coindesk.com/learn/understanding-the-dao-attack/). The response to this was the forced balance adjustment hard fork on 20th July 2016 commonly known as the [DAO fork](https://ethereum.org/en/history/#dao-fork). Although this adjustment was not implemented as a rollback, and although Ethereum was using PoW at the time and did not make any formal finality guarantees, it did override transfers that would heuristically have been considered final at the fork height. Again, this flaw was independent of the consensus mechanism.
 
 The DAO fork was of course much more controversial than the Bitcoin fork, and a substantial minority of mining nodes split off to form Ethereum Classic. In any case, the point of this example is that it’s always possible to override finality in response to an exceptional situation, and that a chain’s community may decide to do so. The fact that Ethereum 2.0 now does claim a finality guarantee, would not in practice prevent a similar response in future that would override that guarantee.
 

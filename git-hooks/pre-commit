@@ -23,6 +23,7 @@ function require-render-success
 {
 	# BUG: This succeeds even if there are warnings. There is no `--deny-warnings` equivalent for `mdbook` AFAICT.
 	mdbook build
+	python3 util/check-contrast.py
 }
 
 main "$@"

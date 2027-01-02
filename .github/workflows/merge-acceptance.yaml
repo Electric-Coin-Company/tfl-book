@@ -1,38 +1,48 @@
 name: 'Check Rendering'
 on: pull_request
+
+# A new push to a pull request takes the place of the run for the push before it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
 jobs:
   check-render:
+    name: Build the book
     runs-on: 'ubuntu-latest'
+    permissions:
+      contents: read
     steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
     - name: Rust Toolchain Version Diagnostics
       run: cargo --version --verbose && rustup --version
-    - name: Setup Graphviz
-      uses: ts-graphviz/setup-graphviz@v1
-    - uses: taiki-e/cache-cargo-install-action@v1
-      with:
-        tool: mdbook@0.4.35
-    - uses: taiki-e/cache-cargo-install-action@v1
-      with:
-        tool: mdbook-admonish@1.14.0
-    - uses: taiki-e/cache-cargo-install-action@v1
-      with:
-        tool: mdbook-graphviz@0.1.6
-    - uses: taiki-e/cache-cargo-install-action@v1
-      with:
-        tool: mdbook-katex@0.5.8
-    - uses: taiki-e/cache-cargo-install-action@v1
-      with:
-        tool: mdbook-linkcheck@0.7.7
-    - uses: actions/checkout@v3
+    # The action is named by its path in the checkout, and not in GitHub's syntax for an action
+    # of the same repository, `$/...`. With that syntax the job fails while it is set up, unable
+    # to find `docs` in its copy of the repository: `docs` is a link to the built book, which a
+    # fresh copy does not have.
+    - uses: ./.github/actions/mdbook-tools # zizmor: ignore[self-repository]
+    - name: Test the preprocessors
+      run: python3 -m doctest util/preprocessor-admonish.py util/preprocessor-mathml.py
     - run: mdbook build
+    - name: Check the Themes' Contrast
+      run: python3 util/check-contrast.py
     - name: Check for Orphaned Files
       run: ./util/find-orphaned-files.sh
 
   # Reference: https://github.com/marketplace/actions/install-nix
   check-flake:
+    name: Build the book with Nix
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-    - uses: actions/checkout@v3
-    - uses: cachix/install-nix-action@v22
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
     - run: nix build
     - run: nix flake check

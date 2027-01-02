@@ -1,6 +1,6 @@
 # tfl-book
 
-The [Zcash Trailing Finality Layer](https://electric-coin-company.github.io/tfl-book/) design book.
+The [Zcash Trailing Finality Layer](https://daira.github.io/tfl-book/) design book.
 
 This repository is the source text and rendering configuration for the book. To read the book, use the link above.
 
@@ -8,11 +8,12 @@ The `mdbook` tool renders the contents into a pretty format from `markdown` base
 
 ## GitHub CI
 
-There are two GitHub CI workflows:
+The GitHub CI workflows are:
 
 - `merge-acceptance.yaml`: triggers on `pull_request` to check that `mdbook build` succeeds and there aren’t dangling `md` files (e.g. you remove an entry in `SUMMARY.md` but forget to rm the file.)
-- `render-site.yaml`: triggers on `push` to `main` to render the site to https://electric-coin-company.github.io/tfl-book/
+- `render-site.yaml`: triggers on `push` to `main` to render the site to https://daira.github.io/tfl-book/
   - **Warning:** this workflow relies on full read/write access to the `gh-pages` branch. Don’t mess with that branch unless you're very confident in the impacts.
+- `zizmor.yaml`: triggers on `pull_request` and on `push` to `main` to audit the workflows with [zizmor](https://docs.zizmor.sh/).
 
 ## `git-hooks`
 
@@ -26,23 +27,26 @@ git config --local core.hooksPath git-hooks
 
 ## Prerequisites
 
-Note: Nix users can rely on `flake.nix` which packages the final rendered HTML into `<prefix>/share/doc/tfl-book`. Users can install this via `nix profile install 'github:Electric-Coin-Company/tfl-book'`, or to build the local version `nix build`.
+Note: Nix users can rely on `flake.nix` which packages the final rendered HTML into `<prefix>/share/doc/tfl-book`. Users can install this via `nix profile install 'github:daira/tfl-book'`, or to build the local version `nix build`. `nix develop` gives a shell with `mdbook`, its plugins, and the other prerequisites, at the versions that `flake.lock` pins.
 
 ### Rust prerequisites
 
-- `cargo install mdbook`
-- `cargo install mdbook-admonish`
-- `cargo install mdbook-graphviz`
-- `cargo install mdbook-katex`
-- `cargo install mdbook-linkcheck`
+These are the versions that CI uses, which are set in `.github/actions/mdbook-tools/action.yml`. The plugins must come from the same mdbook generation as `mdbook` itself: a plugin for mdbook 0.4 cannot read what mdbook 0.5 sends it.
+
+- `cargo install --locked mdbook@0.5.4`
+- `cargo install --locked mdbook-graphviz@0.3.1`
+- `cargo install --locked mdbook-katex@0.10.0`
+- `cargo install --locked mdbook-linkcheck2@0.13.0`
 
 ### Other prerequisites
 
 - `graphviz` - on debian-like: `sudo apt install graphviz`
+- `python3`, to run the preprocessors in `util/`. `preprocessor-admonish.py` renders the book’s `admonish` blocks in place of `mdbook-admonish`, which does not support mdbook 0.5. `preprocessor-mathml.py` keeps Markdown from reading the text inside the MathML that `mdbook-katex` writes for screen readers.
 
 ## Rendering
 
 - `mdbook build`
+- `python3 util/check-contrast.py` checks that the themes of the book just built meet the contrast that WCAG recommends. CI runs it, as does the `pre-commit` hook.
 
 ## Release Process
 

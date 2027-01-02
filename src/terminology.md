@@ -12,7 +12,7 @@ Definitions are sorted alphabetically.
 
 Importantly, it is not feasible for any protocol to prevent reversing final transactions "out of band" from the protocol, such as if a sufficiently large and motivated group of users forks the network to include a specific new validity rule reverting transactions. In some cases this might be desirable, for example to mitigate exploitation of a security flaw. We are investigating the implications for governance and how to incorporate such situations into our security model. In any case, for this reason we eschew the term "absolute finality" sometimes used in technical discussions about consensus protocols.
 
-<span id="definition-consensus-subprotocols"></span>**Consensus Subprotocols**: The [PoW](#definition-pow) and [PoS](#defintion-pos) subprotocols in [PoW+TFL](#definition-pow-tfl) or other [hybrid protocols](#definition-hybrid-consensus).
+<span id="definition-consensus-subprotocols"></span>**Consensus Subprotocols**: The [PoW](#definition-pow) and [PoS](#definition-pos) subprotocols in [PoW+TFL](#definition-pow-tfl) or other [hybrid protocols](#definition-hybrid-consensus).
 
 <span id="definition-crosslink"></span>**Crosslink**: A [hybrid construction](#definition-hybrid-construction) consensus protocol striving to implement the [TFL](#definition-tfl) design goals. See [Status and Next Steps: Current Components](./introduction/status-and-next-steps.md#current-components) for current status.
 
@@ -20,9 +20,9 @@ Importantly, it is not feasible for any protocol to prevent reversing final tran
 
 <span id="definition-hybrid-consensus"></span>**Hybrid Consensus**: A consensus protocol that integrates more than one consensus subprotocol. [PoW+TFL](#definition-pow-tfl) is an instance of a hybrid protocol integrating [PoW](#definition-pow) and [PoS](#definition-pos) protocols.
 
-<span id="definition-hybrid-construction"></span>**Hybrid Construction**: The design component of a [hybrid consensus](#defintion-hybrid-consensus) which specifies how to integrate [subprotocols](#definition-consensus-subprotocols) and what modifications, if any, those subprotocols need to be safely integrated. Examples include [Crosslink](#definition-crosslink) and [Snap-and-Chat](#definition-snap-and-chat).
+<span id="definition-hybrid-construction"></span>**Hybrid Construction**: The design component of a [hybrid consensus](#definition-hybrid-consensus) which specifies how to integrate [subprotocols](#definition-consensus-subprotocols) and what modifications, if any, those subprotocols need to be safely integrated. Examples include [Crosslink](#definition-crosslink) and [Snap-and-Chat](#definition-snap-and-chat).
 
-<span id="definition-liveness"></span>**Liveness**: The property of a distributed protocol which ensures that the protocol may progress provided liveness requirements are met. **TODO:** [Fix the definition of Liveness #120](https://github.com/Electric-Coin-Company/tfl-book/issues/120)
+<span id="definition-liveness"></span>**Liveness**: The property of a distributed protocol which ensures that the protocol may progress provided liveness requirements are met. **TODO:** [Fix the definition of Liveness #120](https://github.com/daira/tfl-book/issues/120)
 
 <span id="definition-nu5nu6"></span>**NU5/NU6**: The Zcash consensus protocol as of NU5 or NU6 (which do not differ significantly in terms of the base block chain layer).[^new-mainnet-precursors]
 
@@ -34,9 +34,9 @@ Importantly, it is not feasible for any protocol to prevent reversing final tran
 
 <span id="definition-pow-tfl"></span>**PoW+TFL**: the overall complete, integrated consensus protocol specified in this book.
 
-<span id="definition-safety"></span>**Safety**: The property of a distributed protocol that guarantees a participant may safely rely on a consistent local state, provided safety requirements are met. **TODO:** [Provide a rigorous definition of Safety #121](https://github.com/Electric-Coin-Company/tfl-book/issues/121)
+<span id="definition-safety"></span>**Safety**: The property of a distributed protocol that guarantees a participant may safely rely on a consistent local state, provided safety requirements are met. **TODO:** [Provide a rigorous definition of Safety #121](https://github.com/daira/tfl-book/issues/121)
 
-<span id="definition-simtfl"></span>**`simtfl`**: a protocol simulator for analyzing [TFL](#definition-tfl) security and abstract performance. Development lives at <https://github.com/zcash/simtfl></span>. See [Status and Next Steps: Current Components](./introduction/status-and-next-steps.md#current-components) for current status.
+<span id="definition-simtfl"></span>**`simtfl`**: a protocol simulator for analyzing [TFL](#definition-tfl) security and abstract performance. Development lives at <https://github.com/zcash/simtfl>. See [Status and Next Steps: Current Components](./introduction/status-and-next-steps.md#current-components) for current status.
 
 <span id="definition-snap-and-chat"></span>**Snap-and-Chat**: A [hybrid construction](#definition-hybrid-construction) consensus protocol introduced in [Ebb-and-Flow Protocols](./references.md#ebb-and-flow-protocols).
 
@@ -44,9 +44,9 @@ Importantly, it is not feasible for any protocol to prevent reversing final tran
 
 <span id="definition-trailing-finality"></span>**Trailing Finality**: A protocol property wherein transactions become final some time after first appearing in [PoW](#definition-pow) blocks.
 
-<span id="definition-zip"></span>**ZIP**: a Zcash Improvement Proposal is the protocol development process the Zcash community uses to safely define potential protocol improvements. See <https://zips.z.cash></span>.
+<span id="definition-zip"></span>**ZIP**: a Zcash Improvement Proposal is the protocol development process the Zcash community uses to safely define potential protocol improvements. See <https://zips.z.cash>.
 
-**TODO:** [Clarify the distinctions between pure PoW, the PoW subprotocol, NU6, and fork-choice vs all of transaction semantics. #119](https://github.com/Electric-Coin-Company/tfl-book/issues/119)
+**TODO:** [Clarify the distinctions between pure PoW, the PoW subprotocol, NU6, and fork-choice vs all of transaction semantics. #119](https://github.com/daira/tfl-book/issues/119)
 
 # Footnotes
 
